@@ -1,10 +1,37 @@
 import {apiRequest, sendCafeSuggestion} from "./api.js";
 import {maxPhotoCount} from "./config.js";
+import {
+    cafeSuggestionForm,
+    searchInput,
+    suggestions,
+    manualCafeButton,
+    information,
+    cafeName,
+    cafeCity,
+    cafeAddress,
+    cafeAddressSuggestions,
+    cafePostCode,
+    cafePhone,
+    cafeEmail,
+    cafeWebsite,
+    cafeInstagram,
+    features,
+    cardPayment,
+    openingHours,
+    openingDays,
+    finalReview,
+    photoPreviewContainer,
+    photoInput,
+    photoError,
+    finalWarning,
+    finalWarningSubmitButton,
+    submissionMessage
+} from "./dom.js";
 import {formatInstagramUsername, formatPhoneNumber, formatPostalCode} from "./format.js";
 import {getUserLocation} from "./geolocation.js";
 import {fillCafeOpeningHours, resetOpeningHours, updateOpeningScheduleData} from "./opening-hours.js";
 import {renderPhotoPreviews, showPhotoError, validatePhoto} from "./photos.js";
-import {getSection, showInformationForm, showSectionForm, toggleSectionForm} from "./section.js";
+import {showInformationForm, showSectionForm, toggleSectionForm} from "./section.js";
 import {createCafeSuggestionFormData, collectCafeSuggestionData} from "./suggestion.js";
 import {
     validateFeaturesForm,
@@ -23,28 +50,7 @@ let autocompleteController = null;
 let placeDetailsController = null;
 let addressAutocompleteController = null;
 
-// =========================================
-// DOM REFERENCES
-// =========================================
-const cafeSuggestionForm = document.querySelector(".cafe-suggestion-form");
-
-//================ CAFE-SUGGESTION ================
-const searchInput = document.getElementById("cafe-search-input");
-const suggestions = document.querySelector(".cafe-suggestions");
-const manualCafeButton = document.querySelector(".manual-cafe-button");
-
 //================ BASIC-INFORMATION ================
-const information = getSection(".basic-information");
-
-const cafeName = document.getElementById("cafe-name");
-const cafeCity = document.getElementById("cafe-city");
-const cafeAddress = document.getElementById("cafe-address");
-const cafeAddressSuggestions = document.querySelector(".cafe-address-suggestions");
-const cafePostCode = document.getElementById("cafe-postal-code");
-const cafePhone = document.getElementById("cafe-phone");
-const cafeEmail = document.getElementById("cafe-email");
-const cafeWebsite = document.getElementById("cafe-website");
-const cafeInstagram = document.getElementById("cafe-instagram");
 let cafeLatitude = null;
 let cafeLongitude = null;
 let cafeGeoapifyId = null;
@@ -53,30 +59,13 @@ let selectedAddress = {
     address: "", city: "", postCode: "", latitude: null, longitude: null
 };
 
-//================ FEATURES ================
-const features = getSection(".features");
-
-const cardPayment = document.getElementById("card-yes");
-
 //================ OPENING-HOURS ================
-const openingHours = getSection(".opening-hours");
-
-const openingDays = document.querySelectorAll(".opening-day");
 let openingSchedule = {
     monday: [], tuesday: [], wednesday: [], thursday: [], friday: [], saturday: [], sunday: []
 };
 
 //================ FINAL-REVIEW ================
-const finalReview = getSection(".final-review");
-
-const photoPreviewContainer = document.querySelector(".photo-preview-container");
-const photoInput = document.getElementById("cafe-photo-input");
-const photoError = document.getElementById("photo-error");
 let selectedPhotos = [];
-//================ SUBMIT ================
-const finalWarning = document.querySelector(".final-warning");
-const finalWarningSubmitButton = document.querySelector(".submit-btn");
-const submissionMessage = document.querySelector(".submission-message");
 
 // =========================================
 // FUNCTIONS
