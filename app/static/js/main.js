@@ -1,22 +1,18 @@
-import {apiRequest, sendCafeSuggestion} from "./api.js";
+import {initAddressSearch} from "./address-search.js";
+import {sendCafeSuggestion} from "./api.js";
+import {initCafeSearch} from "./cafe-search.js";
 import {maxPhotoCount} from "./config.js";
 import {
     cafeSuggestionForm,
-    searchInput,
-    suggestions,
-    manualCafeButton,
     information,
     cafeName,
-    cafeCity,
     cafeAddress,
-    cafeAddressSuggestions,
     cafePostCode,
     cafePhone,
     cafeEmail,
     cafeWebsite,
     cafeInstagram,
     features,
-    cardPayment,
     openingHours,
     openingDays,
     finalReview,
@@ -29,9 +25,9 @@ import {
 } from "./dom.js";
 import {formatInstagramUsername, formatPhoneNumber, formatPostalCode} from "./format.js";
 import {getUserLocation} from "./geolocation.js";
-import {fillCafeOpeningHours, resetOpeningHours, updateOpeningScheduleData} from "./opening-hours.js";
+import {updateOpeningScheduleData} from "./opening-hours.js";
 import {renderPhotoPreviews, showPhotoError, validatePhoto} from "./photos.js";
-import {showInformationForm, showSectionForm, toggleSectionForm} from "./section.js";
+import {showSectionForm, toggleSectionForm} from "./section.js";
 import {state} from "./state.js";
 import {createCafeSuggestionFormData, collectCafeSuggestionData} from "./suggestion.js";
 import {
@@ -40,16 +36,6 @@ import {
     validateInformationForm,
     validateOpeningHoursForm
 } from "./validation.js";
-
-// =========================================
-// STATE
-// =========================================
-
-let searchRequestId = 0;
-let addressSearchRequestId = 0;
-let autocompleteController = null;
-let placeDetailsController = null;
-let addressAutocompleteController = null;
 
 // =========================================
 // FUNCTIONS
@@ -62,135 +48,6 @@ async function initializeLocation() {
     } catch (error) {
         console.log("Location unavailable:", error);
     }
-}
-
-//================ CAFE-SUGGESTION ================
-function getCafeData(text) {
-    if (autocompleteController) {
-        autocompleteController.abort();
-    }
-
-    autocompleteController = new AbortController();
-
-    let url = `/api/geoapify/autocomplete?text=${encodeURIComponent(text)}&type=amenity&filter=countrycode:cz&limit=20&format=json`;
-
-    if (state.userLocation) {
-        url += `&bias=proximity:${state.userLocation.lon},${state.userLocation.lat}`;
-    }
-
-    return apiRequest(url, autocompleteController.signal)
-}
-
-function getPlaceDetails(placeId, signal) {
-    const url = `/api/geoapify/place-details?id=${encodeURIComponent(placeId)}`;
-
-    return apiRequest(url, signal);
-}
-
-async function loadCafeDetails(placeId) {
-    if (placeDetailsController) {
-        placeDetailsController.abort();
-    }
-
-    placeDetailsController = new AbortController();
-
-    return getPlaceDetails(placeId, placeDetailsController.signal);
-}
-
-async function selectCafe(result) {
-    searchRequestId++;
-    suggestions.style.display = "none";
-    searchInput.value = `${result.name}, ${result.address_line2}`;
-    state.cafeGeoapifyId = result.place_id;
-
-    try {
-        const placeDetails = await loadCafeDetails(result.place_id);
-
-        if (!placeDetails.features || placeDetails.features.length === 0) {
-            console.error("No place details found.");
-            return
-        }
-
-        const cafeDetails = placeDetails.features[0].properties;
-        fillCafeDetails(cafeDetails);
-        saveAddressDetails(cafeDetails);
-        state.openingSchedule = resetOpeningHours(openingDays);
-
-        const cafeOpeningHours = cafeDetails.opening_hours;
-
-        if (cafeOpeningHours) {
-            fillCafeOpeningHours(cafeOpeningHours, state.openingSchedule);
-        }
-
-    } catch (error) {
-        if (error.name !== "AbortError") {
-            console.error("Failed to get place details:", error);
-        }
-    }
-
-    showInformationForm(information);
-}
-
-function fillCafeDetails(cafeDetails) {
-    cafeName.value = cafeDetails.name || "";
-    cafeCity.value = cafeDetails.city || "";
-    cafeAddress.value = buildStreetAddress(cafeDetails);
-    cafePostCode.value = formatPostalCode(cafeDetails.postcode) || "";
-    cafePhone.value = formatPhoneNumber(cafeDetails.contact?.phone) || "";
-    cafeEmail.value = cafeDetails.contact?.email || "";
-    cafeWebsite.value = cafeDetails.website || "";
-    state.cafeLatitude = cafeDetails.lat;
-    state.cafeLongitude = cafeDetails.lon;
-
-    const cafeAcceptsCards = !!(cafeDetails.payment_options?.debit_cards || cafeDetails.payment_options?.credit_cards);
-    cardPayment.checked = cafeAcceptsCards;
-}
-
-//================ ADDRESS ================
-function getCafeAddress(text) {
-    if (addressAutocompleteController) {
-        addressAutocompleteController.abort();
-    }
-
-    addressAutocompleteController = new AbortController();
-
-    let url = `/api/geoapify/autocomplete?text=${encodeURIComponent(text)}&filter=countrycode:cz&limit=5&format=json`;
-
-    if (state.userLocation) {
-        url += `&bias=proximity:${state.userLocation.lon},${state.userLocation.lat}`;
-    }
-
-    return apiRequest(url, addressAutocompleteController.signal);
-}
-
-function fillAddressDetails(addressDetails) {
-    cafeAddressSuggestions.style.display = "none";
-    cafeAddress.value = buildStreetAddress(addressDetails);
-    cafeCity.value = addressDetails.city || "";
-    cafePostCode.value = formatPostalCode(addressDetails.postcode) || "";
-
-    state.cafeLatitude = addressDetails.lat;
-    state.cafeLongitude = addressDetails.lon;
-}
-
-function buildStreetAddress(addressDetails) {
-    if (addressDetails.street) {
-        return addressDetails.housenumber ? `${addressDetails.street} ${addressDetails.housenumber}` : addressDetails.street;
-    }
-
-    if (addressDetails.housenumber) {
-        return `${addressDetails.city || addressDetails.suburb || ""} ${addressDetails.housenumber}`.trim();
-    }
-
-    return addressDetails.address_line2?.split(",")[0].trim() || "";
-}
-
-function saveAddressDetails(addressDetails) {
-    state.selectedAddress.address = buildStreetAddress(addressDetails);
-    state.selectedAddress.city = addressDetails.city || "";
-    state.selectedAddress.postCode = formatPostalCode(addressDetails.postcode) || "";
-    state.selectedAddress.latitude = addressDetails.lat;
-    state.selectedAddress.longitude = addressDetails.lon;
 }
 
 //================ SUBMIT ================
@@ -219,111 +76,13 @@ async function prepareCafeSuggestion() {
     }
 }
 
-
 initializeLocation();
 
 // =========================================
 // EVENT-LISTENERS
 // =========================================
-document.addEventListener("click", (event) => {
-    const clickedInsideCafeSearch = searchInput.contains(event.target) || suggestions.contains(event.target);
-
-    const clickedInsideAddressSearch = cafeAddress.contains(event.target) || cafeAddressSuggestions.contains(event.target);
-
-    if (!clickedInsideCafeSearch) {
-        searchRequestId++;
-
-        if (autocompleteController) {
-            autocompleteController.abort();
-        }
-
-        suggestions.style.display = "none";
-    }
-
-    if (!clickedInsideAddressSearch) {
-        addressSearchRequestId++;
-
-        if (addressAutocompleteController) {
-            addressAutocompleteController.abort();
-        }
-
-        cafeAddressSuggestions.style.display = "none";
-    }
-
-
-});
-
-//================ CAFE-SUGGESTION ================
-searchInput.addEventListener("input", async () => {
-    //================ CAFE-SUGGESTION ================
-    const text = searchInput.value.trim();
-    state.cafeGeoapifyId = null;
-
-    if (text.length < 3) {
-        suggestions.style.display = "none";
-        suggestions.textContent = "";
-        searchRequestId++
-        return;
-    }
-
-    const requestId = ++searchRequestId;
-
-    try {
-        const data = await getCafeData(text);
-
-        if (requestId !== searchRequestId) {
-            return;
-        }
-        suggestions.textContent = "";
-
-        let cafeFound = false;
-
-        data.results.forEach(result => {
-            if (result.category === 'catering.cafe') {
-                cafeFound = true;
-                const item = document.createElement("div");
-                item.classList.add("suggestion-item");
-
-                const name = document.createElement("strong");
-                name.textContent = result.name;
-
-                const address = document.createElement("small");
-                address.textContent = result.address_line2;
-
-                item.append(name, document.createTextNode(", "), address);
-
-                if (result.coffice_status) {
-                    item.classList.add("suggestion-item-disabled");
-
-                    const badge = document.createElement("span");
-                    badge.classList.add("suggestion-badge");
-                    badge.textContent = result.coffice_status === "approved" ? "Already on Coffice" : "Waiting for approval";
-
-                    item.appendChild(badge);
-                } else {
-                    item.addEventListener("click", () => selectCafe(result));
-                }
-
-                suggestions.appendChild(item);
-            }
-        });
-
-        suggestions.style.display = cafeFound ? "block" : "none";
-
-    } catch (error) {
-        if (error.name !== "AbortError") {
-            console.error("Autocomplete request failed:", error);
-        }
-    }
-});
-
-searchInput.addEventListener("focus", () => {
-    if (searchInput.value.trim().length >= 3 && suggestions.children.length > 0) {
-        suggestions.style.display = "block";
-    }
-});
-
-manualCafeButton.addEventListener("click", () => showInformationForm(information));
+initCafeSearch();
+initAddressSearch();
 
 //================ BASIC-INFORMATION ================
 information.sectionButton.addEventListener("click", () => {
@@ -339,69 +98,6 @@ information.continueButton.addEventListener("click", () => {
     showSectionForm(features);
 });
 
-cafeAddress.addEventListener("input", async () => {
-    const text = cafeAddress.value.trim();
-
-    if (text.length < 3) {
-        cafeAddressSuggestions.style.display = "none";
-        cafeAddressSuggestions.textContent = "";
-        addressSearchRequestId++
-        return;
-    }
-
-    const requestId = ++addressSearchRequestId;
-
-    try {
-        const data = await getCafeAddress(text);
-
-        if (requestId !== addressSearchRequestId) {
-            return;
-        }
-        cafeAddressSuggestions.textContent = "";
-
-        let cafeAddressFound = false;
-
-        data.results.forEach(result => {
-            if (!result.postcode) {
-                return
-            }
-
-            cafeAddressFound = true;
-            const item = document.createElement("div");
-            item.classList.add("suggestion-item");
-
-            const address = document.createElement("strong");
-            address.textContent = result.formatted;
-
-            item.appendChild(address);
-            item.addEventListener("click", () => {
-                addressSearchRequestId++;
-                fillAddressDetails(result);
-                saveAddressDetails(result);
-            });
-            cafeAddressSuggestions.appendChild(item);
-        });
-
-        cafeAddressSuggestions.style.display = cafeAddressFound ? "block" : "none";
-
-    } catch (error) {
-        if (error.name !== "AbortError") {
-            console.error("Autocomplete request failed:", error);
-        }
-    }
-});
-
-cafeAddress.addEventListener("focus", () => {
-    if (cafeAddress.value.trim().length >= 3 && cafeAddressSuggestions.children.length > 0) {
-        cafeAddressSuggestions.style.display = "block";
-    }
-});
-
-cafeAddress.addEventListener("focusout", () => {
-    cafeAddress.value = state.selectedAddress.address;
-    cafeCity.value = state.selectedAddress.city;
-    cafePostCode.value = state.selectedAddress.postCode;
-});
 
 [cafeName, cafeAddress].forEach(field => {
     field.addEventListener("blur", () => {
