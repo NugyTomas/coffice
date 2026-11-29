@@ -32,6 +32,7 @@ import {getUserLocation} from "./geolocation.js";
 import {fillCafeOpeningHours, resetOpeningHours, updateOpeningScheduleData} from "./opening-hours.js";
 import {renderPhotoPreviews, showPhotoError, validatePhoto} from "./photos.js";
 import {showInformationForm, showSectionForm, toggleSectionForm} from "./section.js";
+import {state} from "./state.js";
 import {createCafeSuggestionFormData, collectCafeSuggestionData} from "./suggestion.js";
 import {
     validateFeaturesForm,
@@ -43,29 +44,12 @@ import {
 // =========================================
 // STATE
 // =========================================
-let userLocation = null;
+
 let searchRequestId = 0;
 let addressSearchRequestId = 0;
 let autocompleteController = null;
 let placeDetailsController = null;
 let addressAutocompleteController = null;
-
-//================ BASIC-INFORMATION ================
-let cafeLatitude = null;
-let cafeLongitude = null;
-let cafeGeoapifyId = null;
-
-let selectedAddress = {
-    address: "", city: "", postCode: "", latitude: null, longitude: null
-};
-
-//================ OPENING-HOURS ================
-let openingSchedule = {
-    monday: [], tuesday: [], wednesday: [], thursday: [], friday: [], saturday: [], sunday: []
-};
-
-//================ FINAL-REVIEW ================
-let selectedPhotos = [];
 
 // =========================================
 // FUNCTIONS
@@ -74,7 +58,7 @@ let selectedPhotos = [];
 //================ LOCATION ================
 async function initializeLocation() {
     try {
-        userLocation = await getUserLocation();
+        state.userLocation = await getUserLocation();
     } catch (error) {
         console.log("Location unavailable:", error);
     }
@@ -90,8 +74,8 @@ function getCafeData(text) {
 
     let url = `/api/geoapify/autocomplete?text=${encodeURIComponent(text)}&type=amenity&filter=countrycode:cz&limit=20&format=json`;
 
-    if (userLocation) {
-        url += `&bias=proximity:${userLocation.lon},${userLocation.lat}`;
+    if (state.userLocation) {
+        url += `&bias=proximity:${state.userLocation.lon},${state.userLocation.lat}`;
     }
 
     return apiRequest(url, autocompleteController.signal)
@@ -117,7 +101,7 @@ async function selectCafe(result) {
     searchRequestId++;
     suggestions.style.display = "none";
     searchInput.value = `${result.name}, ${result.address_line2}`;
-    cafeGeoapifyId = result.place_id;
+    state.cafeGeoapifyId = result.place_id;
 
     try {
         const placeDetails = await loadCafeDetails(result.place_id);
@@ -130,12 +114,12 @@ async function selectCafe(result) {
         const cafeDetails = placeDetails.features[0].properties;
         fillCafeDetails(cafeDetails);
         saveAddressDetails(cafeDetails);
-        openingSchedule = resetOpeningHours(openingDays);
+        state.openingSchedule = resetOpeningHours(openingDays);
 
         const cafeOpeningHours = cafeDetails.opening_hours;
 
         if (cafeOpeningHours) {
-            fillCafeOpeningHours(cafeOpeningHours, openingSchedule);
+            fillCafeOpeningHours(cafeOpeningHours, state.openingSchedule);
         }
 
     } catch (error) {
@@ -155,8 +139,8 @@ function fillCafeDetails(cafeDetails) {
     cafePhone.value = formatPhoneNumber(cafeDetails.contact?.phone) || "";
     cafeEmail.value = cafeDetails.contact?.email || "";
     cafeWebsite.value = cafeDetails.website || "";
-    cafeLatitude = cafeDetails.lat;
-    cafeLongitude = cafeDetails.lon;
+    state.cafeLatitude = cafeDetails.lat;
+    state.cafeLongitude = cafeDetails.lon;
 
     const cafeAcceptsCards = !!(cafeDetails.payment_options?.debit_cards || cafeDetails.payment_options?.credit_cards);
     cardPayment.checked = cafeAcceptsCards;
@@ -172,8 +156,8 @@ function getCafeAddress(text) {
 
     let url = `/api/geoapify/autocomplete?text=${encodeURIComponent(text)}&filter=countrycode:cz&limit=5&format=json`;
 
-    if (userLocation) {
-        url += `&bias=proximity:${userLocation.lon},${userLocation.lat}`;
+    if (state.userLocation) {
+        url += `&bias=proximity:${state.userLocation.lon},${state.userLocation.lat}`;
     }
 
     return apiRequest(url, addressAutocompleteController.signal);
@@ -185,8 +169,8 @@ function fillAddressDetails(addressDetails) {
     cafeCity.value = addressDetails.city || "";
     cafePostCode.value = formatPostalCode(addressDetails.postcode) || "";
 
-    cafeLatitude = addressDetails.lat;
-    cafeLongitude = addressDetails.lon;
+    state.cafeLatitude = addressDetails.lat;
+    state.cafeLongitude = addressDetails.lon;
 }
 
 function buildStreetAddress(addressDetails) {
@@ -202,11 +186,11 @@ function buildStreetAddress(addressDetails) {
 }
 
 function saveAddressDetails(addressDetails) {
-    selectedAddress.address = buildStreetAddress(addressDetails);
-    selectedAddress.city = addressDetails.city || "";
-    selectedAddress.postCode = formatPostalCode(addressDetails.postcode) || "";
-    selectedAddress.latitude = addressDetails.lat;
-    selectedAddress.longitude = addressDetails.lon;
+    state.selectedAddress.address = buildStreetAddress(addressDetails);
+    state.selectedAddress.city = addressDetails.city || "";
+    state.selectedAddress.postCode = formatPostalCode(addressDetails.postcode) || "";
+    state.selectedAddress.latitude = addressDetails.lat;
+    state.selectedAddress.longitude = addressDetails.lon;
 }
 
 //================ SUBMIT ================
@@ -221,9 +205,9 @@ function validateSuggestionForm() {
 
 async function prepareCafeSuggestion() {
     const scheduleData = updateOpeningScheduleData();
-    const cafeSuggestion = collectCafeSuggestionData(cafeGeoapifyId, cafeLatitude, cafeLongitude, cafeSuggestionForm, scheduleData);
+    const cafeSuggestion = collectCafeSuggestionData(state.cafeGeoapifyId, state.cafeLatitude, state.cafeLongitude, cafeSuggestionForm, scheduleData);
 
-    const completeFormData = createCafeSuggestionFormData(cafeSuggestion, selectedPhotos);
+    const completeFormData = createCafeSuggestionFormData(cafeSuggestion, state.selectedPhotos);
 
     submissionMessage.textContent = "";
 
@@ -273,7 +257,7 @@ document.addEventListener("click", (event) => {
 searchInput.addEventListener("input", async () => {
     //================ CAFE-SUGGESTION ================
     const text = searchInput.value.trim();
-    cafeGeoapifyId = null;
+    state.cafeGeoapifyId = null;
 
     if (text.length < 3) {
         suggestions.style.display = "none";
@@ -414,9 +398,9 @@ cafeAddress.addEventListener("focus", () => {
 });
 
 cafeAddress.addEventListener("focusout", () => {
-    cafeAddress.value = selectedAddress.address;
-    cafeCity.value = selectedAddress.city;
-    cafePostCode.value = selectedAddress.postCode;
+    cafeAddress.value = state.selectedAddress.address;
+    cafeCity.value = state.selectedAddress.city;
+    cafePostCode.value = state.selectedAddress.postCode;
 });
 
 [cafeName, cafeAddress].forEach(field => {
@@ -554,7 +538,7 @@ photoInput.addEventListener("change", () => {
 
     const newFiles = photoInput.files;
 
-    if (selectedPhotos.length + newFiles.length > maxPhotoCount) {
+    if (state.selectedPhotos.length + newFiles.length > maxPhotoCount) {
         showPhotoError(`You can select a maximum of ${maxPhotoCount} photos.`, photoError);
         return;
     }
@@ -567,10 +551,10 @@ photoInput.addEventListener("change", () => {
             continue;
         }
 
-        selectedPhotos.push(file);
+        state.selectedPhotos.push(file);
     }
 
-    renderPhotoPreviews(selectedPhotos, photoPreviewContainer);
+    renderPhotoPreviews(state.selectedPhotos, photoPreviewContainer);
 });
 
 //================ SUBMIT ================
