@@ -27,10 +27,19 @@ export function resetOpeningHours(openingDays) {
         closingTimeInput.value = "";
     });
 
-    return Object.fromEntries(days.map(day => [day, []]));
 }
 
-export function fillCafeOpeningHours(cafeOpeningHours, openingSchedule) {
+export function fillCafeOpeningHours(cafeOpeningHours) {
+    const openingSchedule = {
+        monday: [],
+        tuesday: [],
+        wednesday: [],
+        thursday: [],
+        friday: [],
+        saturday: [],
+        sunday: []
+    }
+
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 

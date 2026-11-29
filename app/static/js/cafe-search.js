@@ -78,12 +78,12 @@ async function selectCafe(result) {
         const cafeDetails = placeDetails.features[0].properties;
         fillCafeDetails(cafeDetails);
         saveAddressDetails(cafeDetails);
-        state.openingSchedule = resetOpeningHours(openingDays);
+        resetOpeningHours(openingDays);
 
         const cafeOpeningHours = cafeDetails.opening_hours;
 
         if (cafeOpeningHours) {
-            fillCafeOpeningHours(cafeOpeningHours, state.openingSchedule);
+            fillCafeOpeningHours(cafeOpeningHours);
         }
 
     } catch (error) {

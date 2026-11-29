@@ -105,10 +105,6 @@ information.continueButton.addEventListener("click", () => {
     });
 });
 
-cafePostCode.addEventListener("input", () => {
-    cafePostCode.value = formatPostalCode(cafePostCode.value);
-});
-
 cafePhone.addEventListener("input", () => {
     cafePhone.value = formatPhoneNumber(cafePhone.value);
 });
