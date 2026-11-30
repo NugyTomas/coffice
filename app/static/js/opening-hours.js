@@ -3,32 +3,55 @@ import {openingDays} from "./dom.js";
 import {formatTime} from "./format.js";
 
 
-export function resetOpeningHours() {
-    openingDays.forEach(day => {
-        const openingInterval = day.querySelectorAll(".opening-interval");
-        openingInterval.forEach(interval => {
-            const removeIntervalButton = interval.querySelector(".opening-interval-remove");
+function setDayStatus(dayElement, status) {
+    const radioButton = dayElement.querySelector(`input[type="radio"][value="${status}"]`);
+    if (radioButton) {
+        radioButton.checked = true;
+    }
 
-            if (removeIntervalButton) {
-                removeIntervalButton.click();
-            }
-        })
+    const allOpeningIntervals = dayElement.querySelectorAll(".opening-interval");
+    allOpeningIntervals.forEach(interval => {
+        if (status === "open") {
+            interval.classList.remove("is-hidden");
+        } else {
+            interval.classList.add("is-hidden");
+        }
+    });
+}
 
-        const radioButtons = day.querySelectorAll('input[type="radio"]');
-        radioButtons.forEach(radio => {
-            radio.checked = false;
-        });
+function addInterval(dayElement) {
+    const openingIntervalTemplate = dayElement.querySelector(".opening-interval");
+    if (!openingIntervalTemplate) {
+        throw new Error("Opening interval template not found.");
+    }
 
+    const newInterval = openingIntervalTemplate.cloneNode(true);
+
+    const removeIntervalButton = newInterval.querySelector(".opening-interval-add");
+    removeIntervalButton.textContent = "-";
+    removeIntervalButton.classList.remove("opening-interval-add");
+    removeIntervalButton.classList.add("opening-interval-remove");
+
+    removeIntervalButton.addEventListener("click", () => {
+        removeInterval(dayElement, newInterval);
     });
 
-    days.forEach(dayName => {
-        const openingTimeInput = document.querySelector(`input[name="${dayName}-open"]`);
-        const closingTimeInput = document.querySelector(`input[name="${dayName}-close"]`);
+    const newOpeningTime = newInterval.querySelector("input[name$='-open']");
+    const newClosingTime = newInterval.querySelector("input[name$='-close']");
+    newOpeningTime.value = "";
+    newClosingTime.value = "";
 
-        openingTimeInput.value = "";
-        closingTimeInput.value = "";
-    });
+    const addIntervalButton = dayElement.querySelector(".opening-interval-add");
+    addIntervalButton.classList.add("is-hidden");
 
+    const openingIntervalsContainer = dayElement.querySelector(".opening-intervals");
+    openingIntervalsContainer.append(newInterval);
+}
+
+function removeInterval(dayElement, intervalElement) {
+    const addIntervalButton = dayElement.querySelector(".opening-interval-add");
+    intervalElement.remove();
+    addIntervalButton.classList.remove("is-hidden");
 }
 
 export function fillCafeOpeningHours(cafeOpeningHours) {
@@ -91,14 +114,10 @@ export function fillCafeOpeningHours(cafeOpeningHours) {
     days.forEach(day => {
         openingSchedule[day].forEach((schedule, index) => {
             const openingDayElement = document.querySelector(`[data-day="${day}"]`);
-
-            const openRadioButton = openingDayElement.querySelector(`input[name="${day}"][value="open"]`);
-            openRadioButton.click();
-
+            setDayStatus(openingDayElement, "open");
 
             if (index > 0) {
-                const addIntervalButton = openingDayElement.querySelector(".opening-interval-add")
-                addIntervalButton.click();
+                addInterval(openingDayElement)
             }
 
             const openingTimeInputs = openingDayElement.querySelectorAll(`input[name="${day}-open"]`);
@@ -109,6 +128,34 @@ export function fillCafeOpeningHours(cafeOpeningHours) {
         });
 
     });
+}
+
+export function resetOpeningHours() {
+    openingDays.forEach(day => {
+        const openingInterval = day.querySelectorAll(".opening-interval");
+        openingInterval.forEach(interval => {
+            const removeIntervalButton = interval.querySelector(".opening-interval-remove");
+
+            if (removeIntervalButton) {
+                removeInterval(day, interval)
+            }
+        })
+
+        const radioButtons = day.querySelectorAll('input[type="radio"]');
+        radioButtons.forEach(radio => {
+            radio.checked = false;
+        });
+
+    });
+
+    days.forEach(dayName => {
+        const openingTimeInput = document.querySelector(`input[name="${dayName}-open"]`);
+        const closingTimeInput = document.querySelector(`input[name="${dayName}-close"]`);
+
+        openingTimeInput.value = "";
+        closingTimeInput.value = "";
+    });
+
 }
 
 export function updateOpeningScheduleData() {
@@ -141,56 +188,6 @@ export function updateOpeningScheduleData() {
     return scheduleData
 }
 
-function setDayStatus(dayElement, status) {
-    const radioButton = dayElement.querySelector(`input[type="radio"][value="${status}"]`);
-    if (radioButton) {
-        radioButton.checked = true;
-    }
-
-    const allOpeningIntervals = dayElement.querySelectorAll(".opening-interval");
-    allOpeningIntervals.forEach(interval => {
-        if (status === "open") {
-            interval.classList.remove("is-hidden");
-        } else {
-            interval.classList.add("is-hidden");
-        }
-    });
-}
-
-function addInterval(dayElement) {
-    const openingIntervalTemplate = dayElement.querySelector(".opening-interval");
-    if (!openingIntervalTemplate) {
-        throw new Error("Opening interval template not found.");
-    }
-
-    const newInterval = openingIntervalTemplate.cloneNode(true);
-
-    const removeIntervalButton = newInterval.querySelector(".opening-interval-add");
-    removeIntervalButton.textContent = "-";
-    removeIntervalButton.classList.remove("opening-interval-add");
-    removeIntervalButton.classList.add("opening-interval-remove");
-
-    removeIntervalButton.addEventListener("click", () => {
-        removeInterval(dayElement, newInterval);
-    });
-
-    const newOpeningTime = newInterval.querySelector("input[name$='-open']");
-    const newClosingTime = newInterval.querySelector("input[name$='-close']");
-    newOpeningTime.value = "";
-    newClosingTime.value = "";
-
-    const addIntervalButton = dayElement.querySelector(".opening-interval-add");
-    addIntervalButton.classList.add("is-hidden");
-
-    const openingIntervalsContainer = dayElement.querySelector(".opening-intervals");
-    openingIntervalsContainer.append(newInterval);
-}
-
-function removeInterval(dayElement, intervalElement) {
-    const addIntervalButton = dayElement.querySelector(".opening-interval-add");
-    intervalElement.remove();
-    addIntervalButton.classList.remove("is-hidden");
-}
 
 export function initOpeningHours() {
     openingDays.forEach(dayElement => {

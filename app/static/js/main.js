@@ -76,7 +76,6 @@ async function prepareCafeSuggestion() {
 }
 
 initializeLocation();
-
 // =========================================
 // EVENT-LISTENERS
 // =========================================
@@ -97,7 +96,6 @@ information.continueButton.addEventListener("click", () => {
     toggleSectionForm(information);
     showSectionForm(features);
 });
-
 
 [cafeName, cafeAddress].forEach(field => {
     field.addEventListener("blur", () => {
@@ -153,7 +151,6 @@ openingHours.continueButton.addEventListener("click", () => {
     showSectionForm(finalReview);
 
 })
-
 
 //================ FINAL-REVIEW ================
 finalReview.sectionButton.addEventListener("click", () => {
