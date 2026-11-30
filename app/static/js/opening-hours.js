@@ -1,7 +1,9 @@
 import {days} from "./config.js";
+import {openingDays} from "./dom.js";
 import {formatTime} from "./format.js";
 
-export function resetOpeningHours(openingDays) {
+
+export function resetOpeningHours() {
     openingDays.forEach(day => {
         const openingInterval = day.querySelectorAll(".opening-interval");
         openingInterval.forEach(interval => {
@@ -137,4 +139,79 @@ export function updateOpeningScheduleData() {
     });
 
     return scheduleData
+}
+
+function setDayStatus(dayElement, status) {
+    const radioButton = dayElement.querySelector(`input[type="radio"][value="${status}"]`);
+    if (radioButton) {
+        radioButton.checked = true;
+    }
+
+    const allOpeningIntervals = dayElement.querySelectorAll(".opening-interval");
+    allOpeningIntervals.forEach(interval => {
+        if (status === "open") {
+            interval.classList.remove("is-hidden");
+        } else {
+            interval.classList.add("is-hidden");
+        }
+    });
+}
+
+function addInterval(dayElement) {
+    const openingIntervalTemplate = dayElement.querySelector(".opening-interval");
+    if (!openingIntervalTemplate) {
+        throw new Error("Opening interval template not found.");
+    }
+
+    const newInterval = openingIntervalTemplate.cloneNode(true);
+
+    const removeIntervalButton = newInterval.querySelector(".opening-interval-add");
+    removeIntervalButton.textContent = "-";
+    removeIntervalButton.classList.remove("opening-interval-add");
+    removeIntervalButton.classList.add("opening-interval-remove");
+
+    removeIntervalButton.addEventListener("click", () => {
+        removeInterval(dayElement, newInterval);
+    });
+
+    const newOpeningTime = newInterval.querySelector("input[name$='-open']");
+    const newClosingTime = newInterval.querySelector("input[name$='-close']");
+    newOpeningTime.value = "";
+    newClosingTime.value = "";
+
+    const addIntervalButton = dayElement.querySelector(".opening-interval-add");
+    addIntervalButton.classList.add("is-hidden");
+
+    const openingIntervalsContainer = dayElement.querySelector(".opening-intervals");
+    openingIntervalsContainer.append(newInterval);
+}
+
+function removeInterval(dayElement, intervalElement) {
+    const addIntervalButton = dayElement.querySelector(".opening-interval-add");
+    intervalElement.remove();
+    addIntervalButton.classList.remove("is-hidden");
+}
+
+export function initOpeningHours() {
+    openingDays.forEach(dayElement => {
+        const statusRadios = dayElement.querySelectorAll('input[type="radio"]');
+
+        statusRadios.forEach(radio => {
+            radio.addEventListener("change", () => {
+                setDayStatus(dayElement, radio.value)
+            });
+        });
+
+        const openRadio = dayElement.querySelector('input[type="radio"][value="open"]');
+        dayElement.addEventListener("input", (event) => {
+            if (event.target.matches('input[type="time"]') && !openRadio.checked) {
+                setDayStatus(dayElement, "open")
+            }
+        });
+
+        const addIntervalButton = dayElement.querySelector(".opening-interval-add");
+        addIntervalButton.addEventListener("click", () => {
+            addInterval(dayElement)
+        });
+    });
 }

@@ -7,7 +7,6 @@ import {
     information,
     cafeName,
     cafeAddress,
-    cafePostCode,
     cafePhone,
     cafeEmail,
     cafeWebsite,
@@ -23,9 +22,9 @@ import {
     finalWarningSubmitButton,
     submissionMessage
 } from "./dom.js";
-import {formatInstagramUsername, formatPhoneNumber, formatPostalCode} from "./format.js";
+import {formatInstagramUsername, formatPhoneNumber} from "./format.js";
 import {getUserLocation} from "./geolocation.js";
-import {updateOpeningScheduleData} from "./opening-hours.js";
+import {initOpeningHours, updateOpeningScheduleData} from "./opening-hours.js";
 import {renderPhotoPreviews, showPhotoError, validatePhoto} from "./photos.js";
 import {showSectionForm, toggleSectionForm} from "./section.js";
 import {state} from "./state.js";
@@ -83,6 +82,7 @@ initializeLocation();
 // =========================================
 initCafeSearch();
 initAddressSearch();
+initOpeningHours();
 
 //================ BASIC-INFORMATION ================
 information.sectionButton.addEventListener("click", () => {
@@ -154,63 +154,6 @@ openingHours.continueButton.addEventListener("click", () => {
 
 })
 
-openingDays.forEach(dayElement => {
-    const statusRadios = dayElement.querySelectorAll('input[type="radio"]');
-    const openRadio = dayElement.querySelector('input[type="radio"][value="open"]');
-    const openingIntervalTemplate = dayElement.querySelector(".opening-interval");
-    const openingIntervalsContainer = dayElement.querySelector(".opening-intervals");
-    const addIntervalButton = dayElement.querySelector(".opening-interval-add");
-
-    statusRadios.forEach(radio => {
-        radio.addEventListener("change", () => {
-            const allOpeningIntervals = dayElement.querySelectorAll(".opening-interval");
-
-            if (radio.value === "open") {
-                allOpeningIntervals.forEach(interval => {
-                    interval.classList.remove("is-hidden");
-                });
-
-            } else {
-                allOpeningIntervals.forEach(interval => {
-                    interval.classList.add("is-hidden");
-                });
-            }
-        });
-    });
-
-    dayElement.addEventListener("input", (event) => {
-        if (!event.target.matches('input[type="time"]')) {
-            return;
-        }
-
-        if (!openRadio.checked) {
-            openRadio.click();
-        }
-    });
-
-    addIntervalButton.addEventListener("click", () => {
-        const newInterval = openingIntervalTemplate.cloneNode(true);
-        const newOpeningTime = newInterval.querySelector("input[name$='-open']");
-        const newClosingTime = newInterval.querySelector("input[name$='-close']");
-        const removeIntervalButton = newInterval.querySelector(".opening-interval-add");
-
-        removeIntervalButton.textContent = "-";
-        removeIntervalButton.classList.remove("opening-interval-add");
-        removeIntervalButton.classList.add("opening-interval-remove");
-
-        newOpeningTime.value = "";
-        newClosingTime.value = "";
-
-        addIntervalButton.classList.add("is-hidden");
-
-        removeIntervalButton.addEventListener("click", () => {
-            newInterval.remove();
-            addIntervalButton.classList.remove("is-hidden");
-        });
-
-        openingIntervalsContainer.append(newInterval);
-    });
-});
 
 //================ FINAL-REVIEW ================
 finalReview.sectionButton.addEventListener("click", () => {
