@@ -1,6 +1,10 @@
 import {allowedPhotoTypes, maxPhotoSize} from "./config.js";
 
 export function renderPhotoPreviews(selectedPhotos, photoPreviewContainer) {
+    photoPreviewContainer.querySelectorAll("img").forEach(image => {
+        URL.revokeObjectURL(image.src);
+    });
+    
     photoPreviewContainer.textContent = "";
 
     selectedPhotos.forEach((file, index) => {
