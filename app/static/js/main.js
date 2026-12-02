@@ -5,8 +5,6 @@ import {maxPhotoCount} from "./config.js";
 import {
     cafeSuggestionForm,
     information,
-    cafeName,
-    cafeAddress,
     cafePhone,
     cafeEmail,
     cafeWebsite,
@@ -22,8 +20,8 @@ import {
     finalWarningSubmitButton,
     submissionMessage
 } from "./dom.js";
-import {formatInstagramUsername, formatPhoneNumber} from "./format.js";
 import {getUserLocation} from "./geolocation.js";
+import {initInformation} from "./information.js";
 import {initOpeningHours, updateOpeningScheduleData} from "./opening-hours.js";
 import {renderPhotoPreviews, showPhotoError, validatePhoto} from "./photos.js";
 import {showSectionForm, toggleSectionForm} from "./section.js";
@@ -84,44 +82,7 @@ initAddressSearch();
 initOpeningHours();
 
 //================ BASIC-INFORMATION ================
-information.sectionButton.addEventListener("click", () => {
-    toggleSectionForm(information);
-});
-
-information.continueButton.addEventListener("click", () => {
-    if (!validateInformationForm(information, cafePhone, cafeEmail, cafeWebsite, cafeInstagram)) {
-        return;
-    }
-
-    toggleSectionForm(information);
-    showSectionForm(features);
-});
-
-[cafeName, cafeAddress].forEach(field => {
-    field.addEventListener("blur", () => {
-        field.value = field.value.trim().replace(/\s{2,}/g, " ");
-    });
-});
-
-cafePhone.addEventListener("input", () => {
-    cafePhone.value = formatPhoneNumber(cafePhone.value);
-});
-
-[cafeEmail, cafeWebsite].forEach(field => {
-    field.addEventListener("input", () => {
-        field.value = field.value.replace(/\s/g, "");
-    });
-});
-
-cafeInstagram.addEventListener("input", () => {
-    let username = cafeInstagram.value.toLowerCase().replace(/[^a-z0-9._]/g, "");
-    username = username.replace(/\.{2,}/g, ".").slice(0, 30);
-    cafeInstagram.value = username ? "@" + username : "";
-});
-
-cafeInstagram.addEventListener("blur", () => {
-    cafeInstagram.value = formatInstagramUsername(cafeInstagram.value);
-});
+initInformation();
 
 //================ FEATURES ================
 features.sectionButton.addEventListener("click", () => {
