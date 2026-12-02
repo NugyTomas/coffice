@@ -20,6 +20,7 @@ import {
     finalWarningSubmitButton,
     submissionMessage
 } from "./dom.js";
+import {initFeatures} from "./features.js";
 import {getUserLocation} from "./geolocation.js";
 import {initInformation} from "./information.js";
 import {initOpeningHours, updateOpeningScheduleData} from "./opening-hours.js";
@@ -85,18 +86,7 @@ initOpeningHours();
 initInformation();
 
 //================ FEATURES ================
-features.sectionButton.addEventListener("click", () => {
-    toggleSectionForm(features);
-});
-
-features.continueButton.addEventListener("click", () => {
-    if (!validateFeaturesForm(features)) {
-        return;
-    }
-
-    toggleSectionForm(features);
-    showSectionForm(openingHours);
-});
+initFeatures();
 
 //================ OPENING-HOURS ================
 openingHours.sectionButton.addEventListener("click", () => {
