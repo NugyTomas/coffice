@@ -172,6 +172,7 @@ photoInput.addEventListener("change", () => {
 
     if (state.selectedPhotos.length + newFiles.length > maxPhotoCount) {
         showPhotoError(`You can select a maximum of ${maxPhotoCount} photos.`, photoError);
+        photoInput.value = "";
         return;
     }
 
@@ -187,6 +188,7 @@ photoInput.addEventListener("change", () => {
     }
 
     renderPhotoPreviews(state.selectedPhotos, photoPreviewContainer);
+    photoInput.value = "";
 });
 
 //================ SUBMIT ================
