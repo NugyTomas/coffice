@@ -1,4 +1,4 @@
-import {buildStreetAddress, saveAddressDetails} from "./address-search.js";
+import {saveAddressDetails} from "./address-search.js";
 import {apiRequest} from "./api.js";
 import {
     cafeAddress,
@@ -14,7 +14,7 @@ import {
     searchInput,
     suggestions
 } from "./dom.js";
-import {formatPhoneNumber, formatPostalCode} from "./format.js";
+import {buildStreetAddress, formatPhoneNumber, formatPostalCode} from "./format.js";
 import {fillCafeOpeningHours, resetOpeningHours} from "./opening-hours.js";
 import {showInformationForm} from "./section.js";
 import {state} from "./state.js";

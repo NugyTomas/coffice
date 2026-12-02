@@ -43,3 +43,15 @@ export function formatInstagramUsername(username) {
 
     return username ? "@" + username : "";
 }
+
+export function buildStreetAddress(addressDetails) {
+    if (addressDetails.street) {
+        return addressDetails.housenumber ? `${addressDetails.street} ${addressDetails.housenumber}` : addressDetails.street;
+    }
+
+    if (addressDetails.housenumber) {
+        return `${addressDetails.city || addressDetails.suburb || ""} ${addressDetails.housenumber}`.trim();
+    }
+
+    return addressDetails.address_line2?.split(",")[0].trim() || "";
+}
