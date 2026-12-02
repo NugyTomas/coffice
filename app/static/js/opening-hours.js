@@ -1,7 +1,7 @@
 import {days} from "./config.js";
 import {finalReview, openingDays, openingHours} from "./dom.js";
 import {formatTime} from "./format.js";
-import {showSectionForm, toggleSectionForm} from "./section";
+import {showSectionForm, toggleSectionForm} from "./section.js";
 import {validateOpeningHoursForm} from "./validation.js"
 
 
