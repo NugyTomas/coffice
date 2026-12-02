@@ -1,7 +1,6 @@
 import {initAddressSearch} from "./address-search.js";
 import {sendCafeSuggestion} from "./api.js";
 import {initCafeSearch} from "./cafe-search.js";
-import {maxPhotoCount} from "./config.js";
 import {
     cafeSuggestionForm,
     information,
@@ -13,19 +12,14 @@ import {
     openingHours,
     openingDays,
     finalReview,
-    photoPreviewContainer,
-    photoInput,
-    photoError,
-    finalWarning,
+    submissionMessage,
     finalWarningSubmitButton,
-    submissionMessage
 } from "./dom.js";
+import {initFinalReview} from "./final-review.js";
 import {initFeatures} from "./features.js";
 import {getUserLocation} from "./geolocation.js";
 import {initInformation} from "./information.js";
 import {initOpeningHours, updateOpeningScheduleData} from "./opening-hours.js";
-import {renderPhotoPreviews, showPhotoError, validatePhoto} from "./photos.js";
-import {toggleSectionForm} from "./section.js";
 import {state} from "./state.js";
 import {createCafeSuggestionFormData, collectCafeSuggestionData} from "./suggestion.js";
 import {
@@ -36,10 +30,9 @@ import {
 } from "./validation.js";
 
 // =========================================
-// FUNCTIONS
+// INITIALIZATION
 // =========================================
 
-//================ LOCATION ================
 async function initializeLocation() {
     try {
         state.userLocation = await getUserLocation();
@@ -48,7 +41,10 @@ async function initializeLocation() {
     }
 }
 
-//================ SUBMIT ================
+// =========================================
+// FORM VALIDATION
+// =========================================
+
 function validateSuggestionForm() {
     const informationValid = validateInformationForm(information, cafePhone, cafeEmail, cafeWebsite, cafeInstagram);
     const featuresValid = validateFeaturesForm(features);
@@ -58,7 +54,12 @@ function validateSuggestionForm() {
     return informationValid && featuresValid && openingHoursValid && finalReviewValid;
 }
 
-async function prepareCafeSuggestion() {
+
+// =========================================
+// FORM SUBMISSION
+// =========================================
+
+async function submitCafeSuggestion() {
     const scheduleData = updateOpeningScheduleData();
     const cafeSuggestion = collectCafeSuggestionData(state.cafeGeoapifyId, state.cafeLatitude, state.cafeLongitude, cafeSuggestionForm, scheduleData);
 
@@ -74,67 +75,32 @@ async function prepareCafeSuggestion() {
     }
 }
 
+
+// =========================================
+// APPLICATION START
+// =========================================
+
 initializeLocation();
-// =========================================
-// EVENT-LISTENERS
-// =========================================
+
 initCafeSearch();
-initAddressSearch();
-initOpeningHours();
-
-//================ BASIC-INFORMATION ================
 initInformation();
-
-//================ FEATURES ================
+initAddressSearch();
 initFeatures();
+initOpeningHours();
+initFinalReview();
 
-//================ FINAL-REVIEW ================
-finalReview.sectionButton.addEventListener("click", () => {
-    toggleSectionForm(finalReview);
-})
+// =========================================
+// SUBMIT EVENT
+// =========================================
 
-finalReview.continueButton.addEventListener("click", () => {
-    if (!validateFinalReviewForm(finalReview)) {
-        return
-    }
-    toggleSectionForm(finalReview);
-    finalWarning.classList.remove("is-hidden");
-});
-
-photoInput.addEventListener("change", () => {
-    photoError.textContent = "";
-
-    const newFiles = photoInput.files;
-
-    if (state.selectedPhotos.length + newFiles.length > maxPhotoCount) {
-        showPhotoError(`You can select a maximum of ${maxPhotoCount} photos.`, photoError);
-        photoInput.value = "";
-        return;
-    }
-
-    for (const file of newFiles) {
-        const error = validatePhoto(file);
-
-        if (error) {
-            showPhotoError(`${file.name}: ${error}`, photoError);
-            continue;
-        }
-
-        state.selectedPhotos.push(file);
-    }
-
-    renderPhotoPreviews(state.selectedPhotos, photoPreviewContainer);
-    photoInput.value = "";
-});
-
-//================ SUBMIT ================
 finalWarningSubmitButton.addEventListener("click", () => {
     if (!validateSuggestionForm()) {
         return;
     }
 
-    prepareCafeSuggestion();
+    submitCafeSuggestion();
 })
+
 
 
 
