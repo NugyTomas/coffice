@@ -78,12 +78,18 @@ async function selectCafe(result) {
         const cafeDetails = placeDetails.features[0].properties;
         fillCafeDetails(cafeDetails);
         saveAddressDetails(cafeDetails);
-        resetOpeningHours();
+
 
         const cafeOpeningHours = cafeDetails.opening_hours;
 
-        if (cafeOpeningHours) {
-            fillCafeOpeningHours(cafeOpeningHours);
+        try {
+            resetOpeningHours();
+            if (cafeOpeningHours) {
+                fillCafeOpeningHours(cafeOpeningHours);
+            }
+
+        } catch (error) {
+            console.error("Failed to process opening hours:", error);
         }
 
     } catch (error) {
