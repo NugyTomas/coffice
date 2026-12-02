@@ -25,7 +25,7 @@ import {getUserLocation} from "./geolocation.js";
 import {initInformation} from "./information.js";
 import {initOpeningHours, updateOpeningScheduleData} from "./opening-hours.js";
 import {renderPhotoPreviews, showPhotoError, validatePhoto} from "./photos.js";
-import {showSectionForm, toggleSectionForm} from "./section.js";
+import {toggleSectionForm} from "./section.js";
 import {state} from "./state.js";
 import {createCafeSuggestionFormData, collectCafeSuggestionData} from "./suggestion.js";
 import {
@@ -87,21 +87,6 @@ initInformation();
 
 //================ FEATURES ================
 initFeatures();
-
-//================ OPENING-HOURS ================
-openingHours.sectionButton.addEventListener("click", () => {
-    toggleSectionForm(openingHours);
-});
-
-openingHours.continueButton.addEventListener("click", () => {
-    if (!validateOpeningHoursForm(openingDays, openingHours)) {
-        return;
-    }
-
-    toggleSectionForm(openingHours);
-    showSectionForm(finalReview);
-
-})
 
 //================ FINAL-REVIEW ================
 finalReview.sectionButton.addEventListener("click", () => {

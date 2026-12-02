@@ -1,6 +1,8 @@
 import {days} from "./config.js";
-import {openingDays} from "./dom.js";
+import {finalReview, openingDays, openingHours} from "./dom.js";
 import {formatTime} from "./format.js";
+import {showSectionForm, toggleSectionForm} from "./section";
+import {validateOpeningHoursForm} from "./validation.js"
 
 
 function setDayStatus(dayElement, status) {
@@ -211,4 +213,18 @@ export function initOpeningHours() {
             addInterval(dayElement)
         });
     });
+
+    openingHours.sectionButton.addEventListener("click", () => {
+        toggleSectionForm(openingHours);
+    });
+
+    openingHours.continueButton.addEventListener("click", () => {
+        if (!validateOpeningHoursForm(openingDays, openingHours)) {
+            return;
+        }
+
+        toggleSectionForm(openingHours);
+        showSectionForm(finalReview);
+
+    })
 }
