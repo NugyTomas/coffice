@@ -122,6 +122,7 @@ export function initAddressSearch() {
                     addressSearchRequestId++;
                     fillAddressDetails(result);
                     saveAddressDetails(result);
+                    state.cafeGeoapifyId = null;
                 });
                 cafeAddressSuggestions.appendChild(item);
             });

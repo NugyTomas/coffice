@@ -11,7 +11,6 @@ import {
     cardPayment,
     information,
     manualCafeButton,
-    openingDays,
     searchInput,
     suggestions
 } from "./dom.js";
@@ -24,6 +23,7 @@ import {state} from "./state.js";
 let searchRequestId = 0;
 let autocompleteController = null;
 let placeDetailsController = null;
+let originalCafeName = "";
 
 // =========================================
 // FUNCTIONS
@@ -65,7 +65,7 @@ async function selectCafe(result) {
     searchRequestId++;
     suggestions.style.display = "none";
     searchInput.value = `${result.name}, ${result.address_line2}`;
-    state.cafeGeoapifyId = result.place_id;
+    state.cafeGeoapifyId = null;
 
     try {
         const placeDetails = await loadCafeDetails(result.place_id);
@@ -74,6 +74,8 @@ async function selectCafe(result) {
             console.error("No place details found.");
             return
         }
+
+        state.cafeGeoapifyId = result.place_id;
 
         const cafeDetails = placeDetails.features[0].properties;
         fillCafeDetails(cafeDetails);
@@ -111,8 +113,10 @@ function fillCafeDetails(cafeDetails) {
     cafeWebsite.value = cafeDetails.website || "";
     state.cafeLatitude = cafeDetails.lat;
     state.cafeLongitude = cafeDetails.lon;
-
     cardPayment.checked = !!(cafeDetails.payment_options?.debit_cards || cafeDetails.payment_options?.credit_cards);
+
+    originalCafeName = cafeName.value;
+
 }
 
 // =========================================
@@ -136,7 +140,6 @@ export function initCafeSearch() {
     searchInput.addEventListener("input", async () => {
         //================ CAFE-SUGGESTION ================
         const text = searchInput.value.trim();
-        state.cafeGeoapifyId = null;
 
         if (text.length < 3) {
             suggestions.style.display = "none";
@@ -203,6 +206,13 @@ export function initCafeSearch() {
     });
 
     manualCafeButton.addEventListener("click", () => showInformationForm(information));
+
+    cafeName.addEventListener("blur", () => {
+        if (cafeName.value.trim() !== originalCafeName.trim()) {
+            state.cafeGeoapifyId = null;
+        }
+    });
+
 }
 
 
