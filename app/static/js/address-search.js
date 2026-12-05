@@ -3,19 +3,24 @@ import {
     cafeAddress,
     cafeAddressSuggestions,
     cafeCity,
-    cafePostCode,
+    cafePostCode
 } from "./dom.js";
 import {buildStreetAddress, formatPostalCode} from "./format.js";
 import {state} from "./state.js";
 
+
+// =========================================
+// STATE
+// =========================================
 
 let addressSearchRequestId = 0;
 let addressAutocompleteController = null;
 
 
 // =========================================
-// FUNCTIONS
+// ADDRESS SEARCH
 // =========================================
+
 function getCafeAddress(text) {
     if (addressAutocompleteController) {
         addressAutocompleteController.abort();
@@ -31,6 +36,7 @@ function getCafeAddress(text) {
 
     return apiRequest(url, addressAutocompleteController.signal);
 }
+
 
 function fillAddressDetails(addressDetails) {
     cafeAddressSuggestions.style.display = "none";
@@ -53,11 +59,15 @@ export function saveAddressDetails(addressDetails) {
 
 
 // =========================================
-// EVENT-LISTENER
+// INITIALIZATION
 // =========================================
+
 export function initAddressSearch() {
+    // Hide suggestions when clicking outside the search area
     document.addEventListener("click", (event) => {
-        const clickedInsideAddressSearch = cafeAddress.contains(event.target) || cafeAddressSuggestions.contains(event.target);
+        const clickedInsideAddressSearch =
+            cafeAddress.contains(event.target) ||
+            cafeAddressSuggestions.contains(event.target);
 
         if (!clickedInsideAddressSearch) {
             addressSearchRequestId++;
@@ -68,17 +78,17 @@ export function initAddressSearch() {
 
             cafeAddressSuggestions.style.display = "none";
         }
-
-
     });
 
+
+    // Address autocomplete
     cafeAddress.addEventListener("input", async () => {
         const text = cafeAddress.value.trim();
 
         if (text.length < 3) {
             cafeAddressSuggestions.style.display = "none";
             cafeAddressSuggestions.textContent = "";
-            addressSearchRequestId++
+            addressSearchRequestId++;
             return;
         }
 
@@ -90,16 +100,18 @@ export function initAddressSearch() {
             if (requestId !== addressSearchRequestId) {
                 return;
             }
+
             cafeAddressSuggestions.textContent = "";
 
             let cafeAddressFound = false;
 
             data.results.forEach(result => {
                 if (!result.postcode) {
-                    return
+                    return;
                 }
 
                 cafeAddressFound = true;
+
                 const item = document.createElement("div");
                 item.classList.add("suggestion-item");
 
@@ -107,12 +119,14 @@ export function initAddressSearch() {
                 address.textContent = result.formatted;
 
                 item.appendChild(address);
+
                 item.addEventListener("click", () => {
                     addressSearchRequestId++;
                     fillAddressDetails(result);
                     saveAddressDetails(result);
                     state.cafeGeoapifyId = null;
                 });
+
                 cafeAddressSuggestions.appendChild(item);
             });
 
@@ -125,12 +139,16 @@ export function initAddressSearch() {
         }
     });
 
+
+    // Show suggestions when focusing the address field
     cafeAddress.addEventListener("focus", () => {
         if (cafeAddress.value.trim().length >= 3 && cafeAddressSuggestions.children.length > 0) {
             cafeAddressSuggestions.style.display = "block";
         }
     });
 
+
+    // Restore the selected address when leaving the field
     cafeAddress.addEventListener("focusout", () => {
         cafeAddress.value = state.selectedAddress.address;
         cafeCity.value = state.selectedAddress.city;

@@ -1,3 +1,7 @@
+// =========================================
+// TIME FORMATTING
+// =========================================
+
 export function formatTime(date) {
     const hours = String(date.getHours()).padStart(2, "0");
     const minutes = String(date.getMinutes()).padStart(2, "0");
@@ -6,11 +10,37 @@ export function formatTime(date) {
 }
 
 
+// =========================================
+// ADDRESS FORMATTING
+// =========================================
+
 export function formatPostalCode(value) {
     const digits = (value || "").replace(/\D/g, "").slice(0, 5);
-    return digits.length > 3 ? digits.slice(0, 3) + " " + digits.slice(3) : digits;
+
+    return digits.length > 3
+        ? digits.slice(0, 3) + " " + digits.slice(3)
+        : digits;
 }
 
+
+export function buildStreetAddress(addressDetails) {
+    if (addressDetails.street) {
+        return addressDetails.housenumber
+            ? `${addressDetails.street} ${addressDetails.housenumber}`
+            : addressDetails.street;
+    }
+
+    if (addressDetails.housenumber) {
+        return `${addressDetails.city || addressDetails.suburb || ""} ${addressDetails.housenumber}`.trim();
+    }
+
+    return addressDetails.address_line2?.split(",")[0].trim() || "";
+}
+
+
+// =========================================
+// CONTACT FORMATTING
+// =========================================
 
 export function formatPhoneNumber(phoneNumber) {
     if (!phoneNumber) {
@@ -22,13 +52,23 @@ export function formatPhoneNumber(phoneNumber) {
     phoneNumber = phoneNumber.slice(0, 9);
 
     if (phoneNumber.length > 6) {
-        phoneNumber = phoneNumber.slice(0, 3) + " " + phoneNumber.slice(3, 6) + " " + phoneNumber.slice(6);
+        phoneNumber =
+            phoneNumber.slice(0, 3) +
+            " " +
+            phoneNumber.slice(3, 6) +
+            " " +
+            phoneNumber.slice(6);
+
     } else if (phoneNumber.length > 3) {
-        phoneNumber = phoneNumber.slice(0, 3) + " " + phoneNumber.slice(3);
+        phoneNumber =
+            phoneNumber.slice(0, 3) +
+            " " +
+            phoneNumber.slice(3);
     }
 
     return phoneNumber;
 }
+
 
 export function formatInstagramUsername(username) {
     if (!username) {
@@ -42,16 +82,4 @@ export function formatInstagramUsername(username) {
     username = username.replace(/^\.+|\.+$/g, "");
 
     return username ? "@" + username : "";
-}
-
-export function buildStreetAddress(addressDetails) {
-    if (addressDetails.street) {
-        return addressDetails.housenumber ? `${addressDetails.street} ${addressDetails.housenumber}` : addressDetails.street;
-    }
-
-    if (addressDetails.housenumber) {
-        return `${addressDetails.city || addressDetails.suburb || ""} ${addressDetails.housenumber}`.trim();
-    }
-
-    return addressDetails.address_line2?.split(",")[0].trim() || "";
 }

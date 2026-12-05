@@ -1,6 +1,15 @@
-export function collectCafeSuggestionData(cafeGeoapifyId, cafeLatitude, cafeLongitude, cafeSuggestionForm, scheduleData) {
-    const htmlFormData = new FormData(cafeSuggestionForm);
+// =========================================
+// COLLECT SUGGESTION DATA
+// =========================================
 
+export function collectCafeSuggestionData(
+    cafeGeoapifyId,
+    cafeLatitude,
+    cafeLongitude,
+    cafeSuggestionForm,
+    scheduleData
+) {
+    const htmlFormData = new FormData(cafeSuggestionForm);
 
     return {
         cafe: {
@@ -34,11 +43,16 @@ export function collectCafeSuggestionData(cafeGeoapifyId, cafeLatitude, cafeLong
         cafe_opening_hours: scheduleData,
 
         cafe_review: {
-            rating: htmlFormData.get("userRating"), text: htmlFormData.get("userReview"),
+            rating: htmlFormData.get("userRating"),
+            text: htmlFormData.get("userReview")
         }
-
     };
 }
+
+
+// =========================================
+// CREATE FORM DATA
+// =========================================
 
 export function createCafeSuggestionFormData(cafeSuggestion, selectedPhotos) {
     const completeFormData = new FormData();

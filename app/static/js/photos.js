@@ -1,10 +1,16 @@
 import {allowedPhotoTypes, maxPhotoSize} from "./config.js";
 
+
+// =========================================
+// PHOTO PREVIEWS
+// =========================================
+
 export function renderPhotoPreviews(selectedPhotos, photoPreviewContainer) {
+    // Release object URLs from previous previews
     photoPreviewContainer.querySelectorAll("img").forEach(image => {
         URL.revokeObjectURL(image.src);
     });
-    
+
     photoPreviewContainer.textContent = "";
 
     selectedPhotos.forEach((file, index) => {
@@ -30,9 +36,15 @@ export function renderPhotoPreviews(selectedPhotos, photoPreviewContainer) {
     });
 }
 
+
+// =========================================
+// PHOTO VALIDATION
+// =========================================
+
 export function showPhotoError(message, photoError) {
     photoError.textContent = message;
 }
+
 
 export function validatePhoto(file) {
     if (!allowedPhotoTypes.includes(file.type)) {

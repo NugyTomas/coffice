@@ -17,11 +17,13 @@ import {validateFinalReviewForm} from "./validation.js";
 // =========================================
 
 export function initFinalReview() {
-    // Final review navigation
+    // Toggle the final review section
     finalReview.sectionButton.addEventListener("click", () => {
         toggleSectionForm(finalReview);
     });
 
+
+    // Validate final review and show submission warning
     finalReview.continueButton.addEventListener("click", () => {
         if (!validateFinalReviewForm(finalReview)) {
             return;
@@ -32,14 +34,18 @@ export function initFinalReview() {
     });
 
 
-    // Photo upload
+    // Handle photo uploads
     photoInput.addEventListener("change", () => {
         photoError.textContent = "";
 
         const newFiles = photoInput.files;
 
         if (state.selectedPhotos.length + newFiles.length > maxPhotoCount) {
-            showPhotoError(`You can select a maximum of ${maxPhotoCount} photos.`, photoError);
+            showPhotoError(
+                `You can select a maximum of ${maxPhotoCount} photos.`,
+                photoError
+            );
+
             photoInput.value = "";
             return;
         }

@@ -1,3 +1,7 @@
+// =========================================
+// SECTION REFERENCES
+// =========================================
+
 export function getSection(sectionSelector) {
     const section = document.querySelector(sectionSelector);
     const sectionContent = section.querySelector(".section-content");
@@ -7,9 +11,19 @@ export function getSection(sectionSelector) {
     const continueButton = section.querySelector(".continue-btn");
 
     return {
-        section, sectionContent, sectionButton, status, arrow, continueButton
-    }
+        section,
+        sectionContent,
+        sectionButton,
+        status,
+        arrow,
+        continueButton
+    };
 }
+
+
+// =========================================
+// SECTION VISIBILITY
+// =========================================
 
 export function toggleSectionForm(section) {
     section.sectionContent.classList.toggle("is-hidden");
@@ -22,9 +36,11 @@ export function toggleSectionForm(section) {
     }
 }
 
+
 export function showSectionForm(section) {
     section.section.classList.remove("is-hidden");
 }
+
 
 export function showInformationForm(information) {
     information.section.classList.remove("is-hidden");

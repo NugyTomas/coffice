@@ -8,11 +8,14 @@ export async function apiRequest(url, signal) {
     return response.json();
 }
 
+
 export async function sendCafeSuggestion(completeFormData) {
     let response;
+
     try {
         response = await fetch("/api/cafe-suggestions", {
-            method: "POST", body: completeFormData
+            method: "POST",
+            body: completeFormData
         });
     } catch {
         throw new Error("Could not reach the server. Please check your connection and try again.");
@@ -30,9 +33,9 @@ export async function sendCafeSuggestion(completeFormData) {
     }
 
     if (!response.ok) {
-        const errorMessage = result?.errors ? Object.values(result.errors)
-            .flat()
-            .join("\n") : "Something went wrong while submitting the café suggestion.";
+        const errorMessage = result?.errors
+            ? Object.values(result.errors).flat().join("\n")
+            : "Something went wrong while submitting the café suggestion.";
 
         throw new Error(errorMessage);
     }

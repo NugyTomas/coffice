@@ -1,4 +1,14 @@
-export function validateInformationForm(information, cafePhone, cafeEmail, cafeWebsite, cafeInstagram) {
+// =========================================
+// BASIC INFORMATION VALIDATION
+// =========================================
+
+export function validateInformationForm(
+    information,
+    cafePhone,
+    cafeEmail,
+    cafeWebsite,
+    cafeInstagram
+) {
     const requiredFields = information.section.querySelectorAll("input[required], select[required]");
 
     for (const field of requiredFields) {
@@ -37,6 +47,11 @@ export function validateInformationForm(information, cafePhone, cafeEmail, cafeW
     return true;
 }
 
+
+// =========================================
+// FEATURES VALIDATION
+// =========================================
+
 export function validateFeaturesForm(features) {
     const requiredFields = features.section.querySelectorAll("input[required]");
 
@@ -52,8 +67,12 @@ export function validateFeaturesForm(features) {
     return true;
 }
 
-export function validateOpeningHoursForm(openingDays, openingHours) {
 
+// =========================================
+// OPENING HOURS VALIDATION
+// =========================================
+
+export function validateOpeningHoursForm(openingDays, openingHours) {
     for (const day of openingDays) {
         const radioOpenButton = day.querySelector("input[value='open']");
         const timeInputs = day.querySelectorAll(".opening-interval input");
@@ -64,7 +83,6 @@ export function validateOpeningHoursForm(openingDays, openingHours) {
             timeInputs.forEach(timeInput => {
                 timeInput.required = true;
             });
-
         } else {
             timeInputs.forEach(timeInput => {
                 timeInput.required = false;
@@ -115,8 +133,13 @@ export function validateOpeningHoursForm(openingDays, openingHours) {
     return true;
 }
 
+
+// =========================================
+// FINAL REVIEW VALIDATION
+// =========================================
+
 export function validateFinalReviewForm(finalReview) {
-    const requiredFields = finalReview.section.querySelectorAll("input[required]")
+    const requiredFields = finalReview.section.querySelectorAll("input[required]");
 
     for (const field of requiredFields) {
         if (!field.checkValidity()) {

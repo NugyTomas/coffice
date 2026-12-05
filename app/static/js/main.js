@@ -13,7 +13,7 @@ import {
     openingDays,
     finalReview,
     submissionMessage,
-    finalWarningSubmitButton,
+    finalWarningSubmitButton
 } from "./dom.js";
 import {initFinalReview} from "./final-review.js";
 import {initFeatures} from "./features.js";
@@ -21,13 +21,17 @@ import {getUserLocation} from "./geolocation.js";
 import {initInformation} from "./information.js";
 import {initOpeningHours, updateOpeningScheduleData} from "./opening-hours.js";
 import {state} from "./state.js";
-import {createCafeSuggestionFormData, collectCafeSuggestionData} from "./suggestion.js";
+import {
+    createCafeSuggestionFormData,
+    collectCafeSuggestionData
+} from "./suggestion.js";
 import {
     validateFeaturesForm,
     validateFinalReviewForm,
     validateInformationForm,
     validateOpeningHoursForm
 } from "./validation.js";
+
 
 // =========================================
 // INITIALIZATION
@@ -41,12 +45,20 @@ async function initializeLocation() {
     }
 }
 
+
 // =========================================
 // FORM VALIDATION
 // =========================================
 
 function validateSuggestionForm() {
-    const informationValid = validateInformationForm(information, cafePhone, cafeEmail, cafeWebsite, cafeInstagram);
+    const informationValid = validateInformationForm(
+        information,
+        cafePhone,
+        cafeEmail,
+        cafeWebsite,
+        cafeInstagram
+    );
+
     const featuresValid = validateFeaturesForm(features);
     const openingHoursValid = validateOpeningHoursForm(openingDays, openingHours);
     const finalReviewValid = validateFinalReviewForm(finalReview);
@@ -61,9 +73,19 @@ function validateSuggestionForm() {
 
 async function submitCafeSuggestion() {
     const scheduleData = updateOpeningScheduleData();
-    const cafeSuggestion = collectCafeSuggestionData(state.cafeGeoapifyId, state.cafeLatitude, state.cafeLongitude, cafeSuggestionForm, scheduleData);
 
-    const completeFormData = createCafeSuggestionFormData(cafeSuggestion, state.selectedPhotos);
+    const cafeSuggestion = collectCafeSuggestionData(
+        state.cafeGeoapifyId,
+        state.cafeLatitude,
+        state.cafeLongitude,
+        cafeSuggestionForm,
+        scheduleData
+    );
+
+    const completeFormData = createCafeSuggestionFormData(
+        cafeSuggestion,
+        state.selectedPhotos
+    );
 
     submissionMessage.textContent = "";
 
@@ -89,6 +111,7 @@ initFeatures();
 initOpeningHours();
 initFinalReview();
 
+
 // =========================================
 // SUBMIT EVENT
 // =========================================
@@ -99,9 +122,4 @@ finalWarningSubmitButton.addEventListener("click", () => {
     }
 
     submitCafeSuggestion();
-})
-
-
-
-
-
+});
