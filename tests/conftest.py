@@ -14,6 +14,9 @@ def app(tmp_path):
 
     app = create_app(TestConfigWithUploads)
 
+    with app.app_context():
+        db.create_all()
+
     yield app
 
     with app.app_context():

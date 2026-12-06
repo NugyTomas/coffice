@@ -36,3 +36,6 @@ Python, Flask, SQLAlchemy (SQLite), JavaScript, Bootstrap 5, Geoapify API
 - [ ] User registration and login
 - [ ] Café listing and filtering
 - [ ] User possibility to suggest changes on Café / write a review
+
+## Testing
+The test suite creates its database schema using `db.create_all()` in the pytest application fixture, independently of the database migrations used by the application.
