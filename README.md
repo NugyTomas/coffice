@@ -27,7 +27,7 @@ Python, Flask, SQLAlchemy (SQLite), JavaScript, Bootstrap 5, Geoapify API
 4. Sign up for a Geoapify account and get your own free API key.
 5. Create a .env file and add your API key: GEOAPIFY_API_KEY=your_api_key
 6. Add Secret_KEY to .env file: SECRET_KEY=your-secret-key
-7. Apply database migrations: flask --app run.py db upgrade.
+7. Apply database migrations: flask --app run.py db upgrade
 8. Run the application: python run.py
 
 
@@ -38,4 +38,4 @@ Python, Flask, SQLAlchemy (SQLite), JavaScript, Bootstrap 5, Geoapify API
 - [ ] User possibility to suggest changes on Café / write a review
 
 ## Testing
-The test suite creates its database schema using `db.create_all()` in the pytest application fixture, independently of the database migrations used by the application.
+The test suite creates its database schema using `db.create_all()` in the pytest application fixture, independently of the database migrations used by the application
