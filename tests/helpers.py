@@ -25,8 +25,13 @@ class FakeResponse:
         return self.status_code < 400
 
 
-def fake_get_returning(data, status=200):
+def capturing_fake_get(data, status=200):
+    captured = {}
+
     def fake_get(url, params=None, timeout=None):
+        captured["url"] = url
+        captured["params"] = params
+        captured["timeout"] = timeout
         return FakeResponse(data, status)
 
-    return fake_get
+    return fake_get, captured
