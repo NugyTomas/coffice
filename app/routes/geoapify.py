@@ -3,9 +3,7 @@ from flask import Blueprint, current_app, jsonify, request
 
 from app.services.cafe_lookup import mark_existing_cafes
 
-# =================== CONSTANTS
-#
-# ======================
+# =================== CONSTANTS ======================
 GEOCODING_NOT_CONFIGURED_ERROR = "Geocoding service is not configured."
 GEOCODING_UNAVAILABLE_ERROR = "Geocoding service is temporarily unavailable."
 PLACE_ID_REQUIRED_ERROR = "Place ID is required."

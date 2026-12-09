@@ -1,6 +1,5 @@
-import requests
-
 import pytest
+import requests
 
 from app.routes.geoapify import (
     GEOCODING_NOT_CONFIGURED_ERROR,
@@ -114,10 +113,13 @@ def test_place_details_missing_api_key_returns_500(app, client):
     assert response.get_json() == {"error": GEOCODING_NOT_CONFIGURED_ERROR}
 
 
-@pytest.mark.parametrize("url", [
-    "/api/geoapify/place-details",
-    "/api/geoapify/place-details?id=%20"
-])
+@pytest.mark.parametrize(
+    "url",
+    [
+        "/api/geoapify/place-details",
+        "/api/geoapify/place-details?id=%20"
+    ]
+)
 def test_place_details_missing_id(app, client, url):
     app.config["GEOAPIFY_API_KEY"] = "test-api-key"
 
@@ -127,10 +129,18 @@ def test_place_details_missing_id(app, client, url):
     assert response.get_json() == {"error": PLACE_ID_REQUIRED_ERROR}
 
 
-def test_place_details_returns_results_on_success(app, client, monkeypatch):
+def test_place_details_returns_features_on_success(app, client, monkeypatch):
     app.config["GEOAPIFY_API_KEY"] = "test-api-key"
 
-    fake_data = {"results": []}
+    fake_data = {
+        "features": [
+            {
+                "properties": {
+                    "name": "Test Cafe"
+                }
+            }
+        ]
+    }
     fake_get, captured = capturing_fake_get(fake_data)
     monkeypatch.setattr("app.routes.geoapify.requests.get", fake_get)
     response = client.get("/api/geoapify/place-details?id=20")
@@ -153,3 +163,16 @@ def test_place_details_request_timeout_returns_502(app, client, monkeypatch):
 
     assert response.status_code == 502
     assert response.get_json() == {"error": GEOCODING_UNAVAILABLE_ERROR}
+
+
+def test_place_details_geoapify_error_status_is_forwarded(app, client, monkeypatch):
+    app.config["GEOAPIFY_API_KEY"] = "test-api-key"
+    fake_data = {"message": "Not found"}
+
+    fake_get, _ = capturing_fake_get(fake_data, 404)
+    monkeypatch.setattr("app.routes.geoapify.requests.get", fake_get)
+
+    response = client.get("/api/geoapify/place-details?id=20")
+
+    assert response.status_code == 404
+    assert response.get_json() == fake_data
