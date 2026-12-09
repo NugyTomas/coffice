@@ -1,5 +1,7 @@
 import requests
 
+import pytest
+
 from app.routes.geoapify import (
     GEOCODING_NOT_CONFIGURED_ERROR,
     GEOCODING_UNAVAILABLE_ERROR,
@@ -7,6 +9,8 @@ from app.routes.geoapify import (
 )
 from tests.helpers import capturing_fake_get, FakeResponse
 
+
+# =================== AUTOCOMPLETE ===================
 
 def test_missing_api_key_returns_500(app, client):
     app.config["GEOAPIFY_API_KEY"] = None
@@ -17,7 +21,7 @@ def test_missing_api_key_returns_500(app, client):
     assert response.get_json() == {"error": GEOCODING_NOT_CONFIGURED_ERROR}
 
 
-def test_valid_request_returns_200(app, client, monkeypatch):
+def test_autocomplete_returns_results_on_success(app, client, monkeypatch):
     app.config["GEOAPIFY_API_KEY"] = "test-api-key"
 
     fake_data = {"results": []}
@@ -46,7 +50,7 @@ def test_unknown_parameter_is_not_forwarded(app, client, monkeypatch):
     assert captured["timeout"] == 10
 
 
-def test_multiple_filter_parameters_are_not_ignored(app, client, monkeypatch):
+def test_multiple_filter_parameters_are_forwarded(app, client, monkeypatch):
     app.config["GEOAPIFY_API_KEY"] = "test-api-key"
 
     fake_data = {"results": []}
@@ -77,7 +81,7 @@ def test_request_timeout_returns_502(app, client, monkeypatch):
     assert response.get_json() == {"error": GEOCODING_UNAVAILABLE_ERROR}
 
 
-def test_geoapify_error_returns_bad_status_code(app, client, monkeypatch):
+def test_geoapify_error_status_is_forwarded(app, client, monkeypatch):
     app.config["GEOAPIFY_API_KEY"] = "test-api-key"
 
     fake_data = {"results": []}
@@ -98,3 +102,54 @@ def test_geoapify_error_returns_bad_status_code(app, client, monkeypatch):
     assert response.get_json() == fake_data
 
     assert called["value"] is False
+
+
+# =================== PLACE DETAILS ===================
+def test_place_details_missing_api_key_returns_500(app, client):
+    app.config["GEOAPIFY_API_KEY"] = None
+
+    response = client.get("/api/geoapify/place-details")
+
+    assert response.status_code == 500
+    assert response.get_json() == {"error": GEOCODING_NOT_CONFIGURED_ERROR}
+
+
+@pytest.mark.parametrize("url", [
+    "/api/geoapify/place-details",
+    "/api/geoapify/place-details?id=%20"
+])
+def test_place_details_missing_id(app, client, url):
+    app.config["GEOAPIFY_API_KEY"] = "test-api-key"
+
+    response = client.get(url)
+
+    assert response.status_code == 400
+    assert response.get_json() == {"error": PLACE_ID_REQUIRED_ERROR}
+
+
+def test_place_details_returns_results_on_success(app, client, monkeypatch):
+    app.config["GEOAPIFY_API_KEY"] = "test-api-key"
+
+    fake_data = {"results": []}
+    fake_get, captured = capturing_fake_get(fake_data)
+    monkeypatch.setattr("app.routes.geoapify.requests.get", fake_get)
+    response = client.get("/api/geoapify/place-details?id=20")
+
+    assert response.status_code == 200
+    assert captured["url"] == "https://api.geoapify.com/v2/place-details"
+    assert captured["params"] == {"id": "20", "apiKey": "test-api-key"}
+    assert response.get_json() == fake_data
+
+
+def test_place_details_request_timeout_returns_502(app, client, monkeypatch):
+    app.config["GEOAPIFY_API_KEY"] = "test-api-key"
+
+    def fake_get(*args, **kwargs):
+        raise requests.Timeout
+
+    monkeypatch.setattr("app.routes.geoapify.requests.get", fake_get)
+
+    response = client.get("/api/geoapify/place-details?id=20")
+
+    assert response.status_code == 502
+    assert response.get_json() == {"error": GEOCODING_UNAVAILABLE_ERROR}
