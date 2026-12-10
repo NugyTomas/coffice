@@ -22,8 +22,9 @@ def mark_existing_cafes(data):
     status_dict = {place_id: cafe_status.value for place_id, cafe_status in existing_cafes}
 
     for result in results:
-        place_id = result.get("place_id")
-        if place_id in status_dict:
-            result["coffice_status"] = status_dict[place_id]
+        if result.get("category") == "catering.cafe":
+            place_id = result.get("place_id")
+            if place_id in status_dict:
+                result["coffice_status"] = status_dict[place_id]
 
     return data

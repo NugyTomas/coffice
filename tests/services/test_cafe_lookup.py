@@ -1,3 +1,5 @@
+import copy
+
 import pytest
 
 from app.constants import ANONYMOUS_USER_ID
@@ -13,10 +15,9 @@ def make_cafe(db_session, external_place_id, status=CafeStatus.APPROVED):
                 status=status, submitted_by_id=ANONYMOUS_USER_ID)
     db_session.add(cafe)
     db_session.commit()
-    return cafe
 
 
-def cafe_result(place_id, category="catering.cafe"):
+def geoapify_result(place_id, category="catering.cafe"):
     return {
         "category": category,
         "place_id": place_id
@@ -26,25 +27,25 @@ def cafe_result(place_id, category="catering.cafe"):
 def test_existing_approved_cafe_is_marked(db_session):
     external_place_id = "abc"
     make_cafe(db_session, external_place_id)
-    data = {"results": [cafe_result(external_place_id)]}
+    data = {"results": [geoapify_result(external_place_id)]}
 
     marked_data = mark_existing_cafes(data)
 
-    assert marked_data.get("results")[0]["coffice_status"] == "approved"
+    assert marked_data["results"][0]["coffice_status"] == "approved"
 
 
 def test_existing_pending_cafe_is_marked(db_session):
     external_place_id = "abc"
     make_cafe(db_session, external_place_id, CafeStatus.PENDING)
-    data = {"results": [cafe_result(external_place_id)]}
+    data = {"results": [geoapify_result(external_place_id)]}
 
     marked_data = mark_existing_cafes(data)
 
-    assert marked_data.get("results")[0]["coffice_status"] == "pending"
+    assert marked_data["results"][0]["coffice_status"] == "pending"
 
 
 def test_cafe_not_in_database_is_not_marked():
-    data = {"results": [cafe_result("abc")]}
+    data = {"results": [geoapify_result("abc")]}
 
     marked_data = mark_existing_cafes(data)
 
@@ -54,7 +55,7 @@ def test_cafe_not_in_database_is_not_marked():
 def test_non_cafe_category_is_not_marked(db_session):
     external_place_id = "abc"
     make_cafe(db_session, external_place_id, CafeStatus.PENDING)
-    data = {"results": [cafe_result(external_place_id, "catering.restaurant")]}
+    data = {"results": [geoapify_result(external_place_id, "catering.restaurant")]}
 
     marked_data = mark_existing_cafes(data)
 
@@ -76,9 +77,10 @@ def test_non_cafe_category_is_not_marked(db_session):
     ],
 )
 def test_edge_cases_return_data_unchanged(data):
+    original = copy.deepcopy(data)
     marked_data = mark_existing_cafes(data)
 
-    assert marked_data == data
+    assert marked_data == original
 
 
 def test_multiple_results_are_marked_correctly(db_session):
@@ -89,15 +91,29 @@ def test_multiple_results_are_marked_correctly(db_session):
 
     data = {
         "results": [
-            cafe_result(known_cafe_external_place_id),
-            cafe_result(unknown_cafe_external_place_id)
+            geoapify_result(known_cafe_external_place_id),
+            geoapify_result(unknown_cafe_external_place_id)
         ]
     }
 
     marked_data = mark_existing_cafes(data)
 
-    assert marked_data.get("results")[0]["coffice_status"] == "approved"
+    assert marked_data["results"][0]["coffice_status"] == "approved"
     assert "coffice_status" not in marked_data["results"][1]
 
 
+def test_restaurant_is_not_marked_when_cafe_and_restaurant_are_returned(db_session):
+    external_place_id = "same-123"
+    make_cafe(db_session, external_place_id)
 
+    data = {
+        "results": [
+            geoapify_result(external_place_id),
+            geoapify_result(external_place_id, "catering.restaurant")
+        ]
+    }
+
+    marked_data = mark_existing_cafes(data)
+
+    assert marked_data["results"][0]["coffice_status"] == "approved"
+    assert "coffice_status" not in marked_data["results"][1]
