@@ -1,9 +1,9 @@
 import copy
+from io import BytesIO
 import json
 from datetime import datetime
 from pathlib import Path
 
-from io import BytesIO
 import pytest
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -252,5 +252,5 @@ def test_cafe_suggestion_with_invalid_photo_returns_400(app, client, valid_sugge
     upload_folder = Path(app.config["UPLOAD_FOLDER"])
 
     assert response.status_code == 400
-    assert "cafe_photos_test.jpg" in response.get_json()["errors"]
+    assert response.get_json()["errors"]["cafe_photos_test.jpg"] == [INVALID_PHOTO_ERROR]
     assert not upload_folder.exists() or list(upload_folder.iterdir()) == []
