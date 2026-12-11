@@ -225,7 +225,6 @@ h1 {
 
 .section-form.is-collapsed {
     padding-bottom: 1rem;
-
 }
 
 .section-toggle {
@@ -354,7 +353,6 @@ h1 {
 .feature > label {
     font-weight: 600;
     white-space: nowrap;
-
 }
 
 .feature-options {
@@ -634,7 +632,6 @@ h1 {
     background-color: var(--brown-color);
     color: var(--white-color);
     font-size: 2rem;
-    font-weight: 400;
     transition: opacity 0.3s ease;
 }
 
