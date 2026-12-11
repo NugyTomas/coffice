@@ -2,8 +2,8 @@
    CONSTANTS
 ========================================= */
 :root {
-    --white-color: #FFF8F0;
-    --neutral-brown-color: #f5eee7;
+    --cream-color: #FFF8F0;
+    --light-beige-color: #f5eee7;
     --light-brown-color: #C08552;
     --brown-color: #8C5A3C;
     --dark-brown-color: #4B2E2B;
@@ -17,10 +17,11 @@
 body {
     font-family: "DM Sans", Arial, sans-serif;
     color: var(--brown-color);
-    background-color: var(--white-color);
+    background-color: var(--cream-color);
 }
 
 .cafe-brand,
+.section-toggle,
 h1,
 h2 {
     font-family: "Playfair Display", Georgia, serif;
@@ -34,7 +35,7 @@ h2 {
 nav {
     font-size: 1.1rem;
     background-color: var(--dark-brown-color);
-    color: var(--white-color)
+    color: var(--cream-color)
 }
 
 .cafe-brand {
@@ -48,7 +49,7 @@ nav {
 
 .auth-links {
     display: flex;
-    border: 1px solid var(--white-color);
+    border: 1px solid var(--cream-color);
     border-radius: 0.4rem;
 }
 
@@ -57,7 +58,7 @@ nav {
 }
 
 .auth-links .nav-link + .nav-link {
-    border-left: 1px solid var(--white-color);
+    border-left: 1px solid var(--cream-color);
     font-weight: 500;
 }
 
@@ -165,7 +166,7 @@ h1 {
 }
 
 .suggestion-item:hover {
-    background-color: var(--neutral-brown-color)
+    background-color: var(--light-beige-color)
 }
 
 .suggestion-item-disabled {
@@ -217,7 +218,7 @@ h1 {
     width: min(90%, 65rem);
     margin: 1.25rem auto 0;
     padding: 1rem 2rem 2rem;
-    background-color: var(--neutral-brown-color);
+    background-color: var(--light-beige-color);
     border-radius: 0.75rem;
     font-size: 1.05rem;
     font-weight: 400;
@@ -233,7 +234,6 @@ h1 {
     border: none;
     background: none;
     color: var(--dark-brown-color);
-    font-family: "Playfair Display", Georgia, serif;
     font-size: 1.8rem;
     font-weight: 700;
     text-align: left;
@@ -281,12 +281,12 @@ h1 {
     padding: 0.7rem 0.9rem;
     border: 1px solid var(--light-brown-color);
     border-radius: 0.4rem;
-    background-color: var(--white-color);
+    background-color: var(--cream-color);
     color: var(--dark-brown-color);
 }
 
 .disabled-input input {
-    background-color: var(--neutral-brown-color);
+    background-color: var(--light-beige-color);
 }
 
 .form-field input:focus,
@@ -306,7 +306,7 @@ h1 {
     border: 1px solid var(--light-brown-color);
     border-right: none;
     border-radius: 0.4rem 0 0 0.4rem;
-    background-color: var(--white-color);
+    background-color: var(--cream-color);
     color: var(--dark-brown-color);
 }
 
@@ -325,7 +325,7 @@ h1 {
     border: none;
     border-radius: 0.4rem;
     background-color: var(--dark-brown-color);
-    color: var(--white-color);
+    color: var(--cream-color);
     cursor: pointer;
     transition: opacity 0.2s ease;
 }
@@ -443,7 +443,7 @@ h1 {
     padding: 0.5rem 1rem;
     border: 1px solid var(--light-brown-color);
     border-radius: 0.4rem;
-    background-color: var(--white-color);
+    background-color: var(--cream-color);
     color: var(--dark-brown-color);
     text-align: center;
 }
@@ -474,7 +474,7 @@ h1 {
 
 .opening-interval-add:hover {
     background-color: var(--dark-brown-color);
-    color: var(--white-color);
+    color: var(--cream-color);
 }
 
 
@@ -568,7 +568,7 @@ h1 {
     padding: 0.8rem 1rem;
     border: 1px solid var(--light-brown-color);
     border-radius: 0.4rem;
-    background-color: var(--white-color);
+    background-color: var(--cream-color);
     color: var(--dark-brown-color);
 }
 
@@ -597,10 +597,6 @@ h1 {
     display: none;
     margin-top: 12px;
     padding: 12px 16px;
-    border: 1px solid #f5c2c7;
-    border-radius: 8px;
-    background-color: #f8d7da;
-    color: #842029;
     font-size: 0.9rem;
     line-height: 1.4;
 }
@@ -630,7 +626,7 @@ h1 {
     cursor: pointer;
     text-align: center;
     background-color: var(--brown-color);
-    color: var(--white-color);
+    color: var(--cream-color);
     font-size: 2rem;
     transition: opacity 0.3s ease;
 }
@@ -693,7 +689,7 @@ h1 {
     border: none;
     border-radius: 0.4rem;
     background-color: var(--dark-brown-color);
-    color: var(--white-color);
+    color: var(--cream-color);
     font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
