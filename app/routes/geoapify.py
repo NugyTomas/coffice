@@ -3,6 +3,11 @@ from flask import Blueprint, current_app, jsonify, request
 
 from app.services.cafe_lookup import mark_existing_cafes
 
+# =================== CONSTANTS ======================
+GEOCODING_NOT_CONFIGURED_ERROR = "Geocoding service is not configured."
+GEOCODING_UNAVAILABLE_ERROR = "Geocoding service is temporarily unavailable."
+PLACE_ID_REQUIRED_ERROR = "Place ID is required."
+
 geoapify_bp = Blueprint("geoapify", __name__)
 
 
@@ -12,7 +17,7 @@ def geoapify_autocomplete():
 
     if not api_key:
         current_app.logger.error("Geoapify API key is missing.")
-        return jsonify({"error": "Geocoding service is not configured."}), 500
+        return jsonify({"error": GEOCODING_NOT_CONFIGURED_ERROR}), 500
 
     allowed_params = ("text", "type", "limit", "format", "bias")
     params = {}
@@ -46,7 +51,7 @@ def geoapify_autocomplete():
     except requests.RequestException:
         current_app.logger.exception("Geoapify autocomplete request failed.")
 
-        return jsonify({"error": "Geocoding service is temporarily unavailable."}), 502
+        return jsonify({"error": GEOCODING_UNAVAILABLE_ERROR}), 502
 
 
 @geoapify_bp.route("/api/geoapify/place-details")
@@ -55,12 +60,12 @@ def geoapify_place_details():
 
     if not api_key:
         current_app.logger.error("Geoapify API key is missing.")
-        return jsonify({"error": "Geocoding service is not configured."}), 500
+        return jsonify({"error": GEOCODING_NOT_CONFIGURED_ERROR}), 500
 
     place_id = request.args.get("id", "").strip()
 
     if not place_id:
-        return jsonify({"error": "Place ID is required."}), 400
+        return jsonify({"error": PLACE_ID_REQUIRED_ERROR}), 400
 
     try:
         response = requests.get(
@@ -73,4 +78,4 @@ def geoapify_place_details():
     except requests.RequestException:
         current_app.logger.exception("Geoapify place-details request failed.")
 
-        return jsonify({"error": "Geocoding service is temporarily unavailable."}), 502
+        return jsonify({"error": GEOCODING_UNAVAILABLE_ERROR}), 502

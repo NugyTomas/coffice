@@ -2,12 +2,16 @@
    CONSTANTS
 ========================================= */
 :root {
-    --white-color: #FFF8F0;
-    --neutral-brown-color: #f5eee7;
-    --light-brown-color: #C08552;
-    --brown-color: #8C5A3C;
-    --dark-brown-color: #4B2E2B;
-    --red-color: #DC2626;
+    --pure-white: #fff;
+    --cream: #FFF8F0;
+    --light-beige: #f5eee7;
+    --light-brown: #C08552;
+    --brown: #8C5A3C;
+    --dark-brown: #4B2E2B;
+    --red: #DC2626;
+    --radius-small: 0.4rem;
+    --radius-medium: 0.5rem;
+    --radius-large: 0.75rem;
 }
 
 
@@ -16,11 +20,12 @@
 ========================================= */
 body {
     font-family: "DM Sans", Arial, sans-serif;
-    color: var(--brown-color);
-    background-color: var(--white-color);
+    color: var(--brown);
+    background-color: var(--cream);
 }
 
 .cafe-brand,
+.section-toggle,
 h1,
 h2 {
     font-family: "Playfair Display", Georgia, serif;
@@ -33,8 +38,8 @@ h2 {
 ========================================= */
 nav {
     font-size: 1.1rem;
-    background-color: var(--dark-brown-color);
-    color: var(--white-color)
+    background-color: var(--dark-brown);
+    color: var(--cream)
 }
 
 .cafe-brand {
@@ -48,8 +53,8 @@ nav {
 
 .auth-links {
     display: flex;
-    border: 1px solid var(--white-color);
-    border-radius: 0.4rem;
+    border: 1px solid var(--cream);
+    border-radius: var(--radius-small);
 }
 
 .auth-links .nav-link {
@@ -57,7 +62,7 @@ nav {
 }
 
 .auth-links .nav-link + .nav-link {
-    border-left: 1px solid var(--white-color);
+    border-left: 1px solid var(--cream);
     font-weight: 500;
 }
 
@@ -65,7 +70,7 @@ nav {
 .nav-add-cafe:hover,
 .nav-login:hover,
 .nav-register:hover {
-    color: var(--light-brown-color);
+    color: var(--light-brown);
 }
 
 
@@ -82,9 +87,8 @@ h1 {
    SUGGESTION-SECTION
 ========================================= */
 .anchor-back {
-    color: var(--brown-color);
+    color: var(--brown);
     font-size: 1.5rem;
-    position: relative;
     transition: .3s ease;
 }
 
@@ -94,7 +98,7 @@ h1 {
 }
 
 .anchor-back:hover {
-    color: var(--dark-brown-color);
+    color: var(--dark-brown);
 }
 
 .anchor-back:hover span {
@@ -108,11 +112,11 @@ h1 {
 .required-info {
     font-size: 0.95rem;
     text-align: center;
-    margin:0;
+    margin: 0;
 }
 
 .asterisk {
-    color: var(--red-color);
+    color: var(--red);
     font-weight: 700;
 }
 
@@ -132,12 +136,12 @@ h1 {
 #cafe-search-input {
     width: 100%;
     padding: 0.8rem 1rem;
-    border: 2px solid var(--light-brown-color);
-    border-radius: 0.5rem;
+    border: 2px solid var(--light-brown);
+    border-radius: var(--radius-medium);
 }
 
 #cafe-search-input:focus {
-    border-color: var(--dark-brown-color);
+    border-color: var(--dark-brown);
 }
 
 
@@ -147,12 +151,16 @@ h1 {
 .cafe-suggestions,
 .cafe-address-suggestions {
     display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 10;
     width: 100%;
     max-height: 15rem;
     overflow-y: auto;
-    background-color: white;
-    border: 1px solid var(--light-brown-color);
-    border-radius: 0 0 0.5rem 0.5rem;
+    background-color: var(--pure-white);
+    border: 1px solid var(--light-brown);
+    border-radius: 0 0 var(--radius-medium) var(--radius-medium);
 }
 
 .suggestion-item {
@@ -162,7 +170,7 @@ h1 {
 }
 
 .suggestion-item:hover {
-    background-color: var(--neutral-brown-color)
+    background-color: var(--light-beige)
 }
 
 .suggestion-item-disabled {
@@ -198,7 +206,7 @@ h1 {
     background: none;
     border: none;
     padding: 0;
-    color: var(--dark-brown-color);
+    color: var(--dark-brown);
     text-decoration: underline;
     cursor: pointer;
 }
@@ -214,16 +222,14 @@ h1 {
     width: min(90%, 65rem);
     margin: 1.25rem auto 0;
     padding: 1rem 2rem 2rem;
-    background-color: var(--neutral-brown-color);
-    border-radius: 0.75rem;
+    background-color: var(--light-beige);
+    border-radius: var(--radius-large);
     font-size: 1.05rem;
     font-weight: 400;
 }
 
 .section-form.is-collapsed {
-    padding-top: 1rem;
     padding-bottom: 1rem;
-
 }
 
 .section-toggle {
@@ -231,12 +237,10 @@ h1 {
     margin-bottom: 1rem;
     border: none;
     background: none;
-    color: var(--dark-brown-color);
-    font-family: "Playfair Display", Georgia, serif;
+    color: var(--dark-brown);
     font-size: 1.8rem;
     font-weight: 700;
     text-align: left;
-    position: relative;
 }
 
 .section-form.is-collapsed .section-toggle {
@@ -277,22 +281,21 @@ h1 {
 
 .form-field input,
 .form-field select {
-    position: relative;
     width: 100%;
     padding: 0.7rem 0.9rem;
-    border: 1px solid var(--light-brown-color);
-    border-radius: 0.4rem;
-    background-color: var(--white-color);
-    color: var(--dark-brown-color);
+    border: 1px solid var(--light-brown);
+    border-radius: var(--radius-small);
+    background-color: var(--cream);
+    color: var(--dark-brown);
 }
 
 .disabled-input input {
-    background-color: var(--neutral-brown-color);
+    background-color: var(--light-beige);
 }
 
 .form-field input:focus,
 .form-field select:focus {
-    border-color: var(--dark-brown-color);
+    border-color: var(--dark-brown);
 }
 
 
@@ -304,15 +307,15 @@ h1 {
     display: flex;
     align-items: center;
     padding: 0 0.9rem;
-    border: 1px solid var(--light-brown-color);
+    border: 1px solid var(--light-brown);
     border-right: none;
-    border-radius: 0.4rem 0 0 0.4rem;
-    background-color: var(--white-color);
-    color: var(--dark-brown-color);
+    border-radius: var(--radius-small) 0 0 var(--radius-small);
+    background-color: var(--cream);
+    color: var(--dark-brown);
 }
 
 .phone-input input {
-    border-radius: 0 0.4rem 0.4rem 0;
+    border-radius: 0 var(--radius-small) var(--radius-small) 0;
 }
 
 
@@ -324,9 +327,9 @@ h1 {
     margin-top: 1.5rem;
     padding: 0.7rem 1.5rem;
     border: none;
-    border-radius: 0.4rem;
-    background-color: var(--dark-brown-color);
-    color: var(--white-color);
+    border-radius: var(--radius-small);
+    background-color: var(--dark-brown);
+    color: var(--cream);
     cursor: pointer;
     transition: opacity 0.2s ease;
 }
@@ -347,14 +350,13 @@ h1 {
     gap: 0.5rem;
     flex-direction: column;
     align-items: flex-start;
-    border-bottom: 1px solid var(--brown-color);
+    border-bottom: 1px solid var(--brown);
     padding-bottom: 1rem;
 }
 
 .feature > label {
     font-weight: 600;
     white-space: nowrap;
-
 }
 
 .feature-options {
@@ -373,7 +375,7 @@ h1 {
 
 .feature-options label {
     font-weight: 500;
-    color: var(--light-brown-color)
+    color: var(--light-brown)
 }
 
 /* =========================================
@@ -387,7 +389,7 @@ h1 {
 
 .opening-day {
     padding-bottom: 1.25rem;
-    border-bottom: 1px solid var(--brown-color);
+    border-bottom: 1px solid var(--brown);
 }
 
 .opening-day-name {
@@ -403,7 +405,6 @@ h1 {
 .opening-status-options {
     flex: 0 0 37%;
     display: flex;
-    flex-direction: row;
     flex-wrap: wrap;
     gap: 1rem;
     justify-content: space-evenly;
@@ -423,13 +424,12 @@ h1 {
 
 .opening-status-option label {
     font-weight: 500;
-    color: var(--light-brown-color);
+    color: var(--light-brown);
 
 }
 
 .opening-intervals {
     flex: 1;
-    width: 100%;
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
@@ -445,15 +445,15 @@ h1 {
 .opening-interval input {
     width: 100%;
     padding: 0.5rem 1rem;
-    border: 1px solid var(--light-brown-color);
-    border-radius: 0.4rem;
-    background-color: var(--white-color);
-    color: var(--dark-brown-color);
+    border: 1px solid var(--light-brown);
+    border-radius: var(--radius-small);
+    background-color: var(--cream);
+    color: var(--dark-brown);
     text-align: center;
 }
 
 .opening-interval input:focus {
-    border-color: var(--dark-brown-color);
+    border-color: var(--dark-brown);
 }
 
 .opening-time-separator {
@@ -468,17 +468,17 @@ h1 {
     width: 2.5rem;
     height: 2.5rem;
     padding: 0;
-    border: 1px solid var(--light-brown-color);
+    border: 1px solid var(--light-brown);
     border-radius: 50%;
     background: none;
-    color: var(--dark-brown-color);
+    color: var(--dark-brown);
     font-size: 1.2rem;
     cursor: pointer;
 }
 
 .opening-interval-add:hover {
-    background-color: var(--dark-brown-color);
-    color: var(--white-color);
+    background-color: var(--dark-brown);
+    color: var(--cream);
 }
 
 
@@ -525,13 +525,14 @@ h1 {
     height: 1px;
 }
 
+/* Keeps the required-field validation tooltip below the star rating. */
 .star-rating input:required {
     top: 100%;
 }
 
 
 .star-rating label {
-    color: var(--light-brown-color);
+    color: var(--light-brown);
     opacity: 0.5;
     cursor: pointer;
     transition: color 0.2s ease;
@@ -540,13 +541,13 @@ h1 {
 /* Efekt při najetí myší na hvězdu a všechny před ní */
 .star-rating label:hover,
 .star-rating label:hover ~ label {
-    color: var(--brown-color);
+    color: var(--brown);
     opacity: 1;
 }
 
 /* Stálé obarvení kliknuté hvězdy a všech před ní */
 .star-rating input:checked ~ label {
-    color: var(--brown-color);
+    color: var(--brown);
     opacity: 1;
 }
 
@@ -555,7 +556,7 @@ h1 {
 .star-rating input:checked ~ label:hover,
 .star-rating input:checked ~ label:hover ~ label,
 .star-rating label:hover ~ input:checked ~ label {
-    color: var(--brown-color);
+    color: var(--brown);
     opacity: 1;
 }
 
@@ -566,21 +567,17 @@ h1 {
     gap: 0.75rem;
 }
 
-.user-review label {
-    font-weight: 600;
-}
-
 .user-review textarea {
     min-height: 9rem;
     padding: 0.8rem 1rem;
-    border: 1px solid var(--light-brown-color);
-    border-radius: 0.4rem;
-    background-color: var(--white-color);
-    color: var(--dark-brown-color);
+    border: 1px solid var(--light-brown);
+    border-radius: var(--radius-small);
+    background-color: var(--cream);
+    color: var(--dark-brown);
 }
 
 .user-review textarea:focus {
-    border-color: var(--dark-brown-color);
+    border-color: var(--dark-brown);
 }
 
 /* CAFE-PHOTOS */
@@ -588,10 +585,6 @@ h1 {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-}
-
-.cafe-photos label {
-    font-weight: 600;
 }
 
 .cafe-photos p {
@@ -608,10 +601,6 @@ h1 {
     display: none;
     margin-top: 12px;
     padding: 12px 16px;
-    border: 1px solid #f5c2c7;
-    border-radius: 8px;
-    background-color: #f8d7da;
-    color: #842029;
     font-size: 0.9rem;
     line-height: 1.4;
 }
@@ -637,13 +626,12 @@ h1 {
     display: flex;
     justify-content: center;
     align-items: center;
-    border-radius: 0.5rem;
+    border-radius: var(--radius-medium);
     cursor: pointer;
     text-align: center;
-    background-color: var(--brown-color);
-    color: var(--white-color);
+    background-color: var(--brown);
+    color: var(--cream);
     font-size: 2rem;
-    font-weight: 400;
     transition: opacity 0.3s ease;
 }
 
@@ -666,7 +654,7 @@ h1 {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: 0.5rem;
+    border-radius: var(--radius-medium);
 }
 
 .photo-preview button {
@@ -677,8 +665,8 @@ h1 {
     height: 24px;
     border: none;
     border-radius: 50%;
-    background-color: var(--red-color);
-    color: white;
+    background-color: var(--red);
+    color: var(--pure-white);
     font-size: 12px;
     cursor: pointer;
     transition: opacity 0.3s ease;
@@ -689,10 +677,10 @@ h1 {
 }
 
 .final-warning {
-    border-left: 3px solid var(--light-brown-color);
+    border-left: 3px solid var(--light-brown);
     font-size: 1rem;
     font-weight: 500;
-    color: var(--dark-brown-color);
+    color: var(--dark-brown);
     width: min(90%, 65rem);
     margin: 1.25rem auto 0;
     padding: 1rem 2rem 2rem;
@@ -703,9 +691,9 @@ h1 {
     margin-top: 0;
     padding: 0.75rem 1.75rem;
     border: none;
-    border-radius: 0.4rem;
-    background-color: var(--dark-brown-color);
-    color: var(--white-color);
+    border-radius: var(--radius-small);
+    background-color: var(--dark-brown);
+    color: var(--cream);
     font-size: 1rem;
     font-weight: 600;
     cursor: pointer;

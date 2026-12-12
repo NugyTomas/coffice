@@ -1,27 +1,31 @@
 from flask import Flask
 
 from app import models  # noqa: F401
-from app.config import Config
+from app.config import get_config
 from app.errors import register_error_handlers
-from app.extensions import db
+from app.extensions import db, migrate
 from app.routes.geoapify import geoapify_bp
 from app.routes.main import main_bp
 from app.routes.suggestions import suggestions_bp
 
 
-def create_app(config_class=Config):
+def create_app(config_class=None):
+    if config_class is None:
+        config_class = get_config()
+
     app = Flask(__name__)
     app.config.from_object(config_class)
+
+    if app.config["APP_ENV"] == "production" and not app.config["SECRET_KEY"]:
+        raise RuntimeError("SECRET_KEY must be set in production.")
 
     register_error_handlers(app)
 
     db.init_app(app)
+    migrate.init_app(app, db)
 
     app.register_blueprint(main_bp)
     app.register_blueprint(geoapify_bp)
     app.register_blueprint(suggestions_bp)
-
-    with app.app_context():
-        db.create_all()
 
     return app

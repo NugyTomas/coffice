@@ -1,4 +1,5 @@
 import copy
+from io import BytesIO
 import json
 from datetime import datetime
 from pathlib import Path
@@ -12,6 +13,7 @@ from app.enums import CafeStatus
 from app.models import Cafe
 from app.services import suggestions
 from app.routes.suggestions import DUPLICATE_CAFE_ERROR
+from app.validators.photos import INVALID_PHOTO_ERROR
 from tests.helpers import make_photo
 
 
@@ -217,3 +219,38 @@ def test_integrity_error_returns_409_and_cleans_uploads(app, client, monkeypatch
         select(func.count()).select_from(Cafe)
     )
     assert cafe_count == 1
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {},
+        {"suggestion": "{not json"},
+        {"suggestion": "[]"},
+    ],
+)
+def test_invalid_suggestion_json_returns_400(client, data):
+    response = client.post("/api/cafe-suggestions", data=data)
+
+    assert response.status_code == 400
+    assert "suggestion" in response.get_json()["errors"]
+
+
+def test_cafe_suggestion_with_valid_photo_returns_201(app, client, valid_suggestion):
+    response = client.post("/api/cafe-suggestions",
+                           data={"suggestion": json.dumps(valid_suggestion), "photos": make_photo("test.jpg")})
+    upload_folder = Path(app.config["UPLOAD_FOLDER"])
+
+    assert response.status_code == 201
+    assert len(list(upload_folder.iterdir())) == 1
+
+
+def test_cafe_suggestion_with_invalid_photo_returns_400(app, client, valid_suggestion):
+    response = client.post("/api/cafe-suggestions",
+                           data={"suggestion": json.dumps(valid_suggestion),
+                                 "photos": (BytesIO(b"This is not an image"), "test.jpg")})
+    upload_folder = Path(app.config["UPLOAD_FOLDER"])
+
+    assert response.status_code == 400
+    assert response.get_json()["errors"]["cafe_photos_test.jpg"] == [INVALID_PHOTO_ERROR]
+    assert not upload_folder.exists() or list(upload_folder.iterdir()) == []
