@@ -21,21 +21,61 @@ Python, Flask, SQLAlchemy (SQLite), JavaScript, Bootstrap 5, Geoapify API
 
 ## How to run it
 
-1. Clone the repository: git clone ...
-2. Create a virtual environment: python -m venv venv and activate it.
-3. Install the dependencies: pip install -r requirements.txt
-4. Sign up for a Geoapify account and get your own free API key.
-5. Create a .env file and add your API key: GEOAPIFY_API_KEY=your_api_key
-6. Add Secret_KEY to .env file: SECRET_KEY=your-secret-key
-7. Apply database migrations: flask --app run.py db upgrade
-8. Run the application: python run.py
+1. Clone the repository:
 
+   `git clone https://github.com/NugyTomas/coffice.git`
+
+2. Create a virtual environment:
+
+   `python -m venv venv`
+
+   Activate the virtual environment.
+
+3. Install the dependencies:
+
+   `pip install -r requirements.txt`
+
+4. Sign up for a [Geoapify](https://www.geoapify.com/) account and obtain your API key.
+
+5. Create your environment file by copying the example.
+
+   **Linux / macOS:**
+
+   `cp .env.example .env`
+
+   **Windows (PowerShell):**
+
+   `Copy-Item .env.example .env`
+
+   **Windows (Command Prompt):**
+
+   `copy .env.example .env`
+
+   Fill in the required values in `.env`, including your Geoapify API key.
+
+6. Apply database migrations:
+
+   `flask --app run.py db upgrade`
+
+7. Run the application:
+
+   `python run.py`
 
 ## Planned Features
-- [ ] Admin login and Café suggestions approval
+
+- [ ] Admin login and café suggestion approval
 - [ ] User registration and login
 - [ ] Café listing and filtering
-- [ ] User possibility to suggest changes on Café / write a review
+- [ ] Ability for users to suggest café changes and write reviews
 
 ## Testing
-The test suite creates its database schema using `db.create_all()` in the pytest application fixture, independently of the database migrations used by the application
+
+Install the development dependencies:
+
+`pip install -r requirements-dev.txt`
+
+Run the test suite:
+
+`pytest`
+
+The test suite creates its database schema using `db.create_all()` in the pytest application fixture, independently of the database migrations used by the application.
