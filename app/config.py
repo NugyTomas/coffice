@@ -52,6 +52,6 @@ def get_config():
     app_env = os.environ.get("APP_ENV", "development")
 
     if app_env not in ENV_CONFIGS:
-        raise ValueError("Could not find correct APP_ENV.")
+        raise ValueError(f"Unknown APP_ENV '{app_env}'. Use one of: {', '.join(ENV_CONFIGS)}.")
 
     return ENV_CONFIGS[app_env]
