@@ -1,6 +1,6 @@
 from flask import Blueprint, jsonify, request
 
-from app.constants import ANONYMOUS_USER_ID
+from app.services.auth import get_current_user_id
 from app.services.suggestions import DuplicateCafeError, create_cafe_suggestion
 from app.validators.suggestions import validate_suggestion_data
 
@@ -36,7 +36,7 @@ def submit_cafe_suggestion():
             opening_hours=cafe_opening_hours_data,
             review=cafe_review_data,
             photos=cafe_photos,
-            submitted_by_id=ANONYMOUS_USER_ID,
+            submitted_by_id=get_current_user_id(),
         )
     except DuplicateCafeError:
         return jsonify({
