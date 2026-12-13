@@ -1,15 +1,16 @@
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from werkzeug.security import generate_password_hash, check_password_hash
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import Integer, String, DateTime
+from werkzeug.security import generate_password_hash, check_password_hash
 
 from app.extensions import db
 
 if TYPE_CHECKING:
     from app.models.cafe import Cafe
     from app.models.review import Review
+
 
 class User(db.Model):
     __tablename__ = "users"

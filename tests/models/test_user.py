@@ -1,12 +1,14 @@
 from app.models.user import User
 
+
 def test_password_changes_after_hashing():
     user = User(username="test", email="test@example.com")
     password = "test_password_123"
 
     user.set_password(password)
 
-    assert user.password_hash != password
+    assert password not in user.password_hash
+
 
 def test_check_password_returns_true_for_correct_password():
     user = User(username="test", email="test@example.com")
@@ -16,6 +18,7 @@ def test_check_password_returns_true_for_correct_password():
 
     assert user.check_password(password) is True
 
+
 def test_check_password_returns_false_for_wrong_password():
     user = User(username="test", email="test@example.com")
     password = "test_password_123"
@@ -23,6 +26,7 @@ def test_check_password_returns_false_for_wrong_password():
     user.set_password(password)
 
     assert user.check_password("test_password_456") is False
+
 
 def test_same_password_produces_different_hashes():
     user_1 = User(username="test1", email="test1@example.com")
