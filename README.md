@@ -1,5 +1,7 @@
 # Coffice ☕💻
 
+[![Tests](https://github.com/NugyTomas/coffice/actions/workflows/tests.yml/badge.svg)](https://github.com/NugyTomas/coffice/actions/workflows/tests.yml)
+
 A web application for finding work-friendly cafés (Wi-Fi, power outlets, noise levels, etc.).
 
 Users can suggest new cafés through a multi-step form.
