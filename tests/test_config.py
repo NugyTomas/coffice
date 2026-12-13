@@ -29,4 +29,4 @@ def test_get_config_raises_value_error_for_unknown_app_env(monkeypatch):
 def test_get_config_without_app_env_returns_development_config(monkeypatch):
     monkeypatch.delenv("APP_ENV", raising=False)
 
-    assert get_config() is ProductionConfig
+    assert get_config() is DevelopmentConfig
