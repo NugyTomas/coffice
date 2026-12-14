@@ -11,11 +11,15 @@ export async function apiRequest(url, signal) {
 
 export async function sendCafeSuggestion(completeFormData) {
     let response;
+    const csrfToken = document.querySelector("meta[name='csrf-token']").content;
 
     try {
         response = await fetch("/api/cafe-suggestions", {
             method: "POST",
-            body: completeFormData
+            body: completeFormData,
+            headers: {
+                "X-CSRFToken": csrfToken
+            }
         });
     } catch {
         throw new Error("Could not reach the server. Please check your connection and try again.");
