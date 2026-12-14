@@ -1,4 +1,4 @@
-from app.models.user import User
+from app.models.user import load_user, User
 
 
 def test_password_changes_after_hashing():
@@ -38,3 +38,14 @@ def test_same_password_produces_different_hashes():
     user_2.set_password(password)
 
     assert user_1.password_hash != user_2.password_hash
+
+
+def test_load_user_returns_existing_user(user):
+    logged_user = load_user(str(user.id))
+
+    assert logged_user is not None
+    assert logged_user.username == "tester"
+    assert logged_user.email == "tester@example.com"
+
+def test_load_user_returns_none_for_nonexistent_user():
+    assert load_user("999") is None
