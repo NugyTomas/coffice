@@ -30,5 +30,4 @@ def create_app(config_class=None):
     app.register_blueprint(geoapify_bp)
     app.register_blueprint(suggestions_bp)
 
-
     return app

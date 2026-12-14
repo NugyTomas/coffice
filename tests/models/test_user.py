@@ -47,5 +47,6 @@ def test_load_user_returns_existing_user(user):
     assert logged_user.username == "tester"
     assert logged_user.email == "tester@example.com"
 
+
 def test_load_user_returns_none_for_nonexistent_user():
     assert load_user("999") is None
