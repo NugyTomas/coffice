@@ -20,7 +20,7 @@ def test_registering_user_with_same_username_raises_duplicate_user_error(db_sess
     with pytest.raises(DuplicateUserError):
         register_user("tester", "test@example.com", "test_password")
 
-    assert db_session.scalar(select(func.count(User.id)).select_from(User)) == 1
+    assert db_session.scalar(select(func.count(User.id))) == 1
 
 
 def test_registering_user_with_same_email_raises_duplicate_user_error(db_session):
