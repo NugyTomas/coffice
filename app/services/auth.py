@@ -10,17 +10,18 @@ class DuplicateUserError(Exception):
 
 
 def register_user(username, email, password):
-    try:
-        user = User(username=username, email=email)
-        user.set_password(password)
+    user = User(username=username, email=email)
+    user.set_password(password)
 
-        db.session.add(user)
+    db.session.add(user)
+
+    try:
         db.session.commit()
 
     except IntegrityError as error:
         db.session.rollback()
 
-        raise DuplicateUserError(error)
+        raise DuplicateUserError() from error
 
     return user
 
