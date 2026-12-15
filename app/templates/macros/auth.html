@@ -1,0 +1,8 @@
+{% macro render_field(form, field_name) %}
+{{ form[field_name].label }}
+{{ form[field_name](class_="form-control") }}
+
+{% for error in form[field_name].errors %}
+<div class="text-danger">{{ error }}</div>
+{% endfor %}
+{% endmacro %}

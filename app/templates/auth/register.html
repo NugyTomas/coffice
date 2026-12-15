@@ -1,0 +1,12 @@
+{% from "macros/auth.html" import render_field %}
+
+<form method="post" novalidate>
+    {{ registration_form.hidden_tag() }}
+
+    {{ render_field(registration_form, "username") }}
+    {{ render_field(registration_form, "email") }}
+    {{ render_field(registration_form, "password") }}
+    {{ render_field(registration_form, "confirm_password") }}
+
+    {{ registration_form.submit(class_="btn btn-primary") }}
+</form>
