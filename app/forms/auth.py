@@ -1,6 +1,10 @@
 from flask_wtf import FlaskForm
-from wtforms import EmailField, PasswordField, StringField, SubmitField
+from sqlalchemy import func, select
+from wtforms import EmailField, PasswordField, StringField, SubmitField, ValidationError
 from wtforms.validators import DataRequired, Email, EqualTo, Length, Regexp
+
+from app.extensions import db
+from app.models.user import User
 
 USERNAME_REGEX = r"^[a-zA-Z0-9_]+$"
 USERNAME_REQUIRED_MESSAGE = "Username is required."
@@ -31,7 +35,8 @@ class RegistrationForm(FlaskForm):
             DataRequired(message=EMAIL_REQUIRED_MESSAGE),
             Length(max=100, message=EMAIL_LENGTH_MESSAGE),
             Email(message=EMAIL_VALID_MESSAGE)
-        ])
+        ],
+        filters=[lambda value: value.strip().lower() if isinstance(value, str) else value])
 
     password = PasswordField(
         "Password",
@@ -48,3 +53,15 @@ class RegistrationForm(FlaskForm):
     )
 
     submit = SubmitField("Create account")
+
+    def validate_username(self, field):
+        existing_user = db.session.scalar(select(User).where(func.lower(User.username) == field.data.lower()))
+
+        if existing_user:
+            raise ValidationError("This username is already taken.")
+
+    def validate_email(self, field):
+        existing_user = db.session.scalar(select(User).where(func.lower(User.email) == field.data.lower()))
+
+        if existing_user:
+            raise ValidationError("This email is already taken.")
