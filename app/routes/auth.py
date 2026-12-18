@@ -4,15 +4,16 @@ from flask_login import current_user, login_user
 from app.forms.auth import RegistrationForm
 from app.services.auth import DuplicateUserError, register_user
 
+USERNAME_OR_EMAIL_ALREADY_TAKEN = "Username or email is already taken."
 auth_bp = Blueprint("auth", __name__)
 
 
 @auth_bp.route("/register", methods=["GET", "POST"])
 def register():
-    registration_form = RegistrationForm()
-
     if current_user.is_authenticated:
         return redirect(url_for("main.home"))
+
+    registration_form = RegistrationForm()
 
     if registration_form.validate_on_submit():
         try:
@@ -23,11 +24,11 @@ def register():
             )
 
         except DuplicateUserError:
-            flash("Username or email is already taken.", "danger")
-            return redirect(url_for("auth.register"))
+            flash(USERNAME_OR_EMAIL_ALREADY_TAKEN, "danger")
 
-        login_user(new_user)
-        flash(f"Welcome to Coffice, {new_user.username}!", "success")
-        return redirect(url_for("main.home"))
+        else:
+            login_user(new_user)
+            flash(f"Welcome to Coffice, {new_user.username}!", "success")
+            return redirect(url_for("main.home"))
 
     return render_template("auth/register.html", registration_form=registration_form)

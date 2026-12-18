@@ -3,17 +3,19 @@ from sqlalchemy import func, select
 
 from app.forms.auth import (
     CONFIRM_PASSWORD_MESSAGE,
+    EMAIL_ALREADY_TAKEN,
     EMAIL_LENGTH_MESSAGE,
     EMAIL_REQUIRED_MESSAGE,
     EMAIL_VALID_MESSAGE,
     PASSWORD_LENGTH_MESSAGE,
     PASSWORD_REQUIRED_MESSAGE,
+    USERNAME_ALREADY_TAKEN,
     USERNAME_LENGTH_MESSAGE,
     USERNAME_REGEX_MESSAGE,
     USERNAME_REQUIRED_MESSAGE,
 )
 from app.models.user import User
-from app.services.auth import DuplicateUserError
+from app.routes.auth import USERNAME_OR_EMAIL_ALREADY_TAKEN, DuplicateUserError
 
 USERNAME_TOO_SHORT = 2 * "a"
 USERNAME_TOO_LONG = 31 * "a"
@@ -43,9 +45,14 @@ def test_register_page_contains_form_fields(client, expected_element):
     response = client.get("/register")
 
     assert response.status_code == 200
-    html = response.text
+    assert expected_element in response.text
 
-    assert expected_element in html
+
+def test_register_page_contains_correct_title(client):
+    response = client.get("/register")
+
+    assert response.status_code == 200
+    assert "Register | Coffice" in response.text
 
 
 def test_valid_registration(client, db_session):
@@ -105,31 +112,31 @@ def test_invalid_registration_returns_expected_error(client, data, expected_erro
     assert db_session.scalar(select(func.count(User.id))) == 1
 
 
-def test_duplicate_username_case_insensitive_is_not_registered(app, client, db_session):
+def test_duplicate_username_case_insensitive_is_not_registered(client, db_session):
     user_with_duplicated_username_with_diff_letter_case = {
         "username": "tESter",
         "email": "TEST@exaMPLE123.COM",
         "password": "test_password",
         "confirm_password": "test_password"
     }
-    response = client.post("/register", data=user_with_duplicated_username_with_diff_letter_case, follow_redirects=True)
+    response = client.post("/register", data=user_with_duplicated_username_with_diff_letter_case)
 
     assert response.status_code == 200
-    assert "This username is already taken." in response.text
+    assert USERNAME_ALREADY_TAKEN in response.text
     assert db_session.scalar(select(func.count(User.id))) == 1
 
 
-def test_duplicate_email_case_insensitive_is_not_registered(app, client, db_session):
+def test_duplicate_email_case_insensitive_is_not_registered(client, db_session):
     user_with_duplicated_email_with_diff_letter_case = {
         "username": "tester123",
         "email": "TeSTEr@exaMPLe.COM",
         "password": "test_password",
         "confirm_password": "test_password"
     }
-    response = client.post("/register", data=user_with_duplicated_email_with_diff_letter_case, follow_redirects=True)
+    response = client.post("/register", data=user_with_duplicated_email_with_diff_letter_case)
 
     assert response.status_code == 200
-    assert "This email is already taken." in response.text
+    assert EMAIL_ALREADY_TAKEN in response.text
     assert db_session.scalar(select(func.count(User.id))) == 1
 
 
@@ -149,3 +156,18 @@ def test_valid_registration_redirects_and_shows_welcome_flash_message(client, db
 
     new_user = db_session.scalar(select(User).where(User.username == "test123"))
     assert f"Welcome to Coffice, {new_user.username}!" in response.text
+
+
+def test_duplicate_user_error_on_register_shows_flash_and_does_not_login(client, db_session, monkeypatch):
+    def raise_duplicate_user_error(*args, **kwargs):
+        raise DuplicateUserError()
+
+    monkeypatch.setattr("app.routes.auth.register_user", raise_duplicate_user_error)
+
+    response = client.post("/register", data=valid_registration_data())
+
+    with client.session_transaction() as sess:
+        assert "_user_id" not in sess
+
+    assert response.status_code == 200
+    assert USERNAME_OR_EMAIL_ALREADY_TAKEN in response.text
