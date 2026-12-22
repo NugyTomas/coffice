@@ -3,19 +3,20 @@ from sqlalchemy import func, select
 
 from app.forms.auth import (
     CONFIRM_PASSWORD_MESSAGE,
-    EMAIL_ALREADY_TAKEN,
+    EMAIL_ALREADY_TAKEN_MESSAGE,
     EMAIL_LENGTH_MESSAGE,
     EMAIL_REQUIRED_MESSAGE,
     EMAIL_VALID_MESSAGE,
     PASSWORD_LENGTH_MESSAGE,
     PASSWORD_REQUIRED_MESSAGE,
-    USERNAME_ALREADY_TAKEN,
+    USERNAME_ALREADY_TAKEN_MESSAGE,
     USERNAME_LENGTH_MESSAGE,
     USERNAME_REGEX_MESSAGE,
     USERNAME_REQUIRED_MESSAGE,
 )
 from app.models.user import User
-from app.routes.auth import USERNAME_OR_EMAIL_ALREADY_TAKEN, DuplicateUserError
+from app.routes.auth import USERNAME_OR_EMAIL_ALREADY_TAKEN_MESSAGE
+from app.services.auth import DuplicateUserError
 
 USERNAME_TOO_SHORT = 2 * "a"
 USERNAME_TOO_LONG = 31 * "a"
@@ -122,7 +123,7 @@ def test_duplicate_username_case_insensitive_is_not_registered(client, db_sessio
     response = client.post("/register", data=user_with_duplicated_username_with_diff_letter_case)
 
     assert response.status_code == 200
-    assert USERNAME_ALREADY_TAKEN in response.text
+    assert USERNAME_ALREADY_TAKEN_MESSAGE in response.text
     assert db_session.scalar(select(func.count(User.id))) == 1
 
 
@@ -136,7 +137,7 @@ def test_duplicate_email_case_insensitive_is_not_registered(client, db_session):
     response = client.post("/register", data=user_with_duplicated_email_with_diff_letter_case)
 
     assert response.status_code == 200
-    assert EMAIL_ALREADY_TAKEN in response.text
+    assert EMAIL_ALREADY_TAKEN_MESSAGE in response.text
     assert db_session.scalar(select(func.count(User.id))) == 1
 
 
@@ -170,4 +171,5 @@ def test_duplicate_user_error_on_register_shows_flash_and_does_not_login(client,
         assert "_user_id" not in sess
 
     assert response.status_code == 200
-    assert USERNAME_OR_EMAIL_ALREADY_TAKEN in response.text
+    assert USERNAME_OR_EMAIL_ALREADY_TAKEN_MESSAGE in response.text
+    assert 'value="test123"' in response.text

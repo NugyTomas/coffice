@@ -20,8 +20,8 @@ PASSWORD_LENGTH_MESSAGE = "Password must be between 8 and 128 characters."
 
 CONFIRM_PASSWORD_MESSAGE = "Passwords must match."
 
-USERNAME_ALREADY_TAKEN = "This username is already taken."
-EMAIL_ALREADY_TAKEN = "This email is already taken."
+USERNAME_ALREADY_TAKEN_MESSAGE = "This username is already taken."
+EMAIL_ALREADY_TAKEN_MESSAGE = "This email is already taken."
 
 
 class RegistrationForm(FlaskForm):
@@ -61,10 +61,10 @@ class RegistrationForm(FlaskForm):
         existing_user = db.session.scalar(select(User).where(func.lower(User.username) == field.data.lower()))
 
         if existing_user:
-            raise ValidationError(USERNAME_ALREADY_TAKEN)
+            raise ValidationError(USERNAME_ALREADY_TAKEN_MESSAGE)
 
     def validate_email(self, field):
         existing_user = db.session.scalar(select(User).where(func.lower(User.email) == field.data.lower()))
 
         if existing_user:
-            raise ValidationError(EMAIL_ALREADY_TAKEN)
+            raise ValidationError(EMAIL_ALREADY_TAKEN_MESSAGE)

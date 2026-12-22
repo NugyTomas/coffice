@@ -4,7 +4,8 @@ from flask_login import current_user, login_user
 from app.forms.auth import RegistrationForm
 from app.services.auth import DuplicateUserError, register_user
 
-USERNAME_OR_EMAIL_ALREADY_TAKEN = "Username or email is already taken."
+USERNAME_OR_EMAIL_ALREADY_TAKEN_MESSAGE = "Username or email is already taken."
+
 auth_bp = Blueprint("auth", __name__)
 
 
@@ -24,7 +25,7 @@ def register():
             )
 
         except DuplicateUserError:
-            flash(USERNAME_OR_EMAIL_ALREADY_TAKEN, "danger")
+            flash(USERNAME_OR_EMAIL_ALREADY_TAKEN_MESSAGE, "danger")
 
         else:
             login_user(new_user)
