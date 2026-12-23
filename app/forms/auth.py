@@ -24,47 +24,75 @@ USERNAME_ALREADY_TAKEN_MESSAGE = "This username is already taken."
 EMAIL_ALREADY_TAKEN_MESSAGE = "This email is already taken."
 
 
+def normalize_email(value):
+    return value.strip().lower() if isinstance(value, str) else value
+
+
 class RegistrationForm(FlaskForm):
     username = StringField(
         "Username",
-        validators=[DataRequired(message=USERNAME_REQUIRED_MESSAGE),
-                    Length(min=3, max=30, message=USERNAME_LENGTH_MESSAGE),
-                    Regexp(USERNAME_REGEX, message=USERNAME_REGEX_MESSAGE)
-                    ])
+        validators=[
+            DataRequired(message=USERNAME_REQUIRED_MESSAGE),
+            Length(min=3, max=30, message=USERNAME_LENGTH_MESSAGE),
+            Regexp(USERNAME_REGEX, message=USERNAME_REGEX_MESSAGE),
+        ],
+    )
 
     email = EmailField(
         "Email",
         validators=[
             DataRequired(message=EMAIL_REQUIRED_MESSAGE),
             Length(max=100, message=EMAIL_LENGTH_MESSAGE),
-            Email(message=EMAIL_VALID_MESSAGE)
+            Email(message=EMAIL_VALID_MESSAGE),
         ],
-        filters=[lambda value: value.strip().lower() if isinstance(value, str) else value])
+        filters=[normalize_email],
+    )
 
     password = PasswordField(
         "Password",
         validators=[
             DataRequired(message=PASSWORD_REQUIRED_MESSAGE),
             Length(min=8, max=128, message=PASSWORD_LENGTH_MESSAGE),
-        ])
+        ],
+    )
 
     confirm_password = PasswordField(
         "Confirm password",
-        validators=[
-            EqualTo("password", message=CONFIRM_PASSWORD_MESSAGE)
-        ]
+        validators=[EqualTo("password", message=CONFIRM_PASSWORD_MESSAGE)],
     )
 
     submit = SubmitField("Create account")
 
     def validate_username(self, field):
-        existing_user = db.session.scalar(select(User).where(func.lower(User.username) == field.data.lower()))
+        existing_user = db.session.scalar(
+            select(User).where(func.lower(User.username) == field.data.lower())
+        )
 
         if existing_user:
             raise ValidationError(USERNAME_ALREADY_TAKEN_MESSAGE)
 
     def validate_email(self, field):
-        existing_user = db.session.scalar(select(User).where(func.lower(User.email) == field.data.lower()))
+        existing_user = db.session.scalar(
+            select(User).where(func.lower(User.email) == field.data.lower())
+        )
 
         if existing_user:
             raise ValidationError(EMAIL_ALREADY_TAKEN_MESSAGE)
+
+class LoginForm(FlaskForm):
+    email = EmailField(
+        "Email",
+        validators=[
+            DataRequired(message=EMAIL_REQUIRED_MESSAGE),
+            Email(message=EMAIL_VALID_MESSAGE),
+        ],
+        filters=[normalize_email],
+    )
+    password = PasswordField(
+        "Password",
+        validators=[
+            DataRequired(message=PASSWORD_REQUIRED_MESSAGE),
+        ],
+    )
+
+    submit = SubmitField("Log in")
