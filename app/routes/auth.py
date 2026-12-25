@@ -1,10 +1,15 @@
-from flask import Blueprint, flash, redirect, render_template, url_for
+from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_user
+from sqlalchemy import select
+from urllib.parse import urlsplit
 
-from app.forms.auth import RegistrationForm
+from app import db
+from app.forms.auth import RegistrationForm, LoginForm
+from app.models.user import User
 from app.services.auth import DuplicateUserError, register_user
 
 USERNAME_OR_EMAIL_ALREADY_TAKEN_MESSAGE = "Username or email is already taken."
+INVALID_CREDENTIALS_MESSAGE = "Invalid email or password."
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -21,7 +26,7 @@ def register():
             new_user = register_user(
                 registration_form.username.data,
                 registration_form.email.data,
-                registration_form.password.data
+                registration_form.password.data,
             )
 
         except DuplicateUserError:
@@ -33,3 +38,38 @@ def register():
             return redirect(url_for("main.home"))
 
     return render_template("auth/register.html", registration_form=registration_form)
+
+
+def is_safe_redirect_url(target):
+    if not target or not target.startswith("/") or target.startswith("//") or "\\" in target:
+        return False
+
+    parsed = urlsplit(target)
+    return not parsed.scheme and not parsed.netloc
+
+
+
+@auth_bp.route("/login", methods=["GET", "POST"])
+def login():
+    if current_user.is_authenticated:
+        return redirect(url_for("main.home"))
+
+    login_form = LoginForm()
+
+    if login_form.validate_on_submit():
+        user = db.session.scalar(
+            select(User).where(User.email == login_form.email.data),
+        )
+        if user is not None and user.check_password(login_form.password.data):
+            login_user(user)
+            flash(f"Welcome back, {user.username}!", "success")
+            next_url = request.args.get("next")
+            if is_safe_redirect_url(next_url):
+                return redirect(next_url)
+
+            return redirect(url_for("main.home"))
+
+        flash(INVALID_CREDENTIALS_MESSAGE, "danger")
+        return render_template("auth/login.html", login_form=login_form)
+
+    return render_template("auth/login.html", login_form=login_form)

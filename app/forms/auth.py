@@ -79,6 +79,7 @@ class RegistrationForm(FlaskForm):
         if existing_user:
             raise ValidationError(EMAIL_ALREADY_TAKEN_MESSAGE)
 
+
 class LoginForm(FlaskForm):
     email = EmailField(
         "Email",
