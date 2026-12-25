@@ -1,9 +1,10 @@
+from urllib.parse import urlsplit
+
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_user
 from sqlalchemy import select
-from urllib.parse import urlsplit
 
-from app import db
+from app.extensions import db
 from app.forms.auth import RegistrationForm, LoginForm
 from app.models.user import User
 from app.services.auth import DuplicateUserError, register_user
@@ -41,12 +42,13 @@ def register():
 
 
 def is_safe_redirect_url(target):
-    if not target or not target.startswith("/") or target.startswith("//") or "\\" in target:
+    if not target or not target.startswith("/") or target.startswith(
+            "//",
+    ) or "\\" in target:
         return False
 
     parsed = urlsplit(target)
     return not parsed.scheme and not parsed.netloc
-
 
 
 @auth_bp.route("/login", methods=["GET", "POST"])
@@ -70,6 +72,5 @@ def login():
             return redirect(url_for("main.home"))
 
         flash(INVALID_CREDENTIALS_MESSAGE, "danger")
-        return render_template("auth/login.html", login_form=login_form)
 
     return render_template("auth/login.html", login_form=login_form)
