@@ -19,7 +19,7 @@ def test_login_page_contains_form_fields_and_correct_title(client):
     assert response.status_code == 200
     assert 'name="email"' in response.text
     assert 'name="password"' in response.text
-    assert "Log In | Coffice" in response.text
+    assert "Log in | Coffice" in response.text
 
 
 def test_valid_login(client, user_with_password):

@@ -42,9 +42,12 @@ def register():
 
 
 def is_safe_redirect_url(target):
-    if not target or not target.startswith("/") or target.startswith(
-            "//",
-    ) or "\\" in target:
+    if (
+            not target
+            or not target.startswith("/")
+            or target.startswith("//")
+            or "\\" in target
+    ):
         return False
 
     parsed = urlsplit(target)
