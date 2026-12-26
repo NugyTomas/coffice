@@ -1,7 +1,7 @@
 import pytest
 
 from app.forms.auth import EMAIL_REQUIRED_MESSAGE, PASSWORD_REQUIRED_MESSAGE
-from app.routes.auth import INVALID_CREDENTIALS_MESSAGE
+from app.routes.auth import INVALID_CREDENTIALS_MESSAGE, LOGGED_OUT_MESSAGE
 
 TEST_PASSWORD = "test_password"
 
@@ -179,9 +179,31 @@ def test_logout_redirects_to_home_and_user_is_logged_out(client, user):
         sess["_user_id"] = str(user.id)
 
     response = client.post("/logout")
-    
+
     assert response.status_code == 302
     assert response.headers["Location"] == "/"
 
     with client.session_transaction() as sess:
         assert "_user_id" not in sess
+
+
+def test_successful_logout_flashes_logged_out_message(client, user):
+    with client.session_transaction() as sess:
+        sess["_user_id"] = str(user.id)
+
+    response = client.post("/logout", follow_redirects=True)
+
+    assert response.status_code == 200
+    assert LOGGED_OUT_MESSAGE in response.text
+
+
+def test_get_logout_returns_405(client, user):
+    with client.session_transaction() as sess:
+        sess["_user_id"] = str(user.id)
+
+    response = client.get("/logout")
+
+    assert response.status_code == 405
+
+    with client.session_transaction() as sess:
+        assert sess["_user_id"] == str(user.id)
