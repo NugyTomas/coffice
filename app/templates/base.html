@@ -27,23 +27,39 @@
         <a class="nav-link cafe-brand" href="{{ url_for('main.home') }}">Coffice ☕💻</a>
         <div class="d-flex align-items-center gap-4">
             <a href="{{ url_for('main.suggest_cafe') }}" class="nav-link nav-add-cafe">+ Add cafe</a>
+
+            {% if current_user.is_authenticated %}
+
+            <div class="user-menu">
+                <span class="navbar-text">{{ current_user.username }}</span>
+                <form method="post" action="{{ url_for('auth.logout') }}">
+                    <input name="csrf_token" value="{{ csrf_token() }}" type="hidden"/>
+                    <button type="submit" class="btn btn-link nav-link">Log out</button>
+                </form>
+            </div>
+
+            {% else %}
+
             <div class="auth-links">
                 <a href="{{ url_for('auth.login') }}" class="nav-link nav-login">Log in</a>
                 <a href="{{ url_for('auth.register') }}" class="nav-link nav-register">Register</a>
             </div>
+
+            {% endif %}
+
         </div>
     </div>
 </nav>
 
 {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-            {% for category, message in messages %}
-                <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
-                    {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            {% endfor %}
-    {% endif %}
+{% if messages %}
+{% for category, message in messages %}
+<div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+    {{ message }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+{% endfor %}
+{% endif %}
 {% endwith %}
 
 <main>

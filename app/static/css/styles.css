@@ -66,6 +66,24 @@ nav {
     font-weight: 500;
 }
 
+.user-menu {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.user-menu .navbar-text {
+    color: var(--cream);
+    opacity: 0.75;
+}
+
+.user-menu .btn-link {
+    border: 1px solid var(--cream);
+    border-radius: var(--radius-small);
+    padding: 0.4rem 0.75rem;
+    text-decoration: none;
+}
+
 .cafe-brand:hover,
 .nav-add-cafe:hover,
 .nav-login:hover,

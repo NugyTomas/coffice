@@ -207,3 +207,24 @@ def test_get_logout_returns_405(client, user):
 
     with client.session_transaction() as sess:
         assert sess["_user_id"] == str(user.id)
+
+
+def test_logged_out_user_sees_login_and_register_in_navbar(client):
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert 'href="/login"' in response.text
+    assert 'href="/register"' in response.text
+    assert "Log out" not in response.text
+
+
+def test_logged_in_user_sees_his_name_and_logout_in_navbar(client, user):
+    with client.session_transaction() as sess:
+        sess["_user_id"] = str(user.id)
+
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert f'<span class="navbar-text">{user.username}</span>' in response.text
+    assert "Log out" in response.text
+    assert 'href="/login"' not in response.text
