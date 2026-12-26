@@ -1,7 +1,7 @@
 from urllib.parse import urlsplit
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
-from flask_login import current_user, login_user
+from flask_login import current_user, login_user, login_required, logout_user
 from sqlalchemy import select
 
 from app.extensions import db
@@ -9,8 +9,9 @@ from app.forms.auth import RegistrationForm, LoginForm
 from app.models.user import User
 from app.services.auth import DuplicateUserError, register_user
 
-USERNAME_OR_EMAIL_ALREADY_TAKEN_MESSAGE = "Username or email is already taken."
 INVALID_CREDENTIALS_MESSAGE = "Invalid email or password."
+LOGGED_OUT_MESSAGE = "You have been logged out."
+USERNAME_OR_EMAIL_ALREADY_TAKEN_MESSAGE = "Username or email is already taken."
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -77,3 +78,11 @@ def login():
         flash(INVALID_CREDENTIALS_MESSAGE, "danger")
 
     return render_template("auth/login.html", login_form=login_form)
+
+
+@auth_bp.route("/logout", methods=["POST"])
+@login_required
+def logout():
+    logout_user()
+    flash(LOGGED_OUT_MESSAGE, "info")
+    return redirect(url_for("main.home"))

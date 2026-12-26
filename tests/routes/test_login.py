@@ -172,3 +172,16 @@ def test_dangerous_next_url_is_redirected_to_home(client, user_with_password, ne
 
     with client.session_transaction() as sess:
         assert sess["_user_id"] == str(user_with_password.id)
+
+
+def test_logout_redirects_to_home_and_user_is_logged_out(client, user):
+    with client.session_transaction() as sess:
+        sess["_user_id"] = str(user.id)
+
+    response = client.post("/logout")
+    
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/"
+
+    with client.session_transaction() as sess:
+        assert "_user_id" not in sess
