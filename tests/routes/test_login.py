@@ -174,38 +174,29 @@ def test_dangerous_next_url_is_redirected_to_home(client, user_with_password, ne
         assert sess["_user_id"] == str(user_with_password.id)
 
 
-def test_logout_redirects_to_home_and_user_is_logged_out(client, user):
-    with client.session_transaction() as sess:
-        sess["_user_id"] = str(user.id)
-
-    response = client.post("/logout")
+def test_logout_redirects_to_home_and_user_is_logged_out(logged_in_client, user):
+    response = logged_in_client.post("/logout")
 
     assert response.status_code == 302
     assert response.headers["Location"] == "/"
 
-    with client.session_transaction() as sess:
+    with logged_in_client.session_transaction() as sess:
         assert "_user_id" not in sess
 
 
-def test_successful_logout_flashes_logged_out_message(client, user):
-    with client.session_transaction() as sess:
-        sess["_user_id"] = str(user.id)
-
-    response = client.post("/logout", follow_redirects=True)
+def test_successful_logout_flashes_logged_out_message(logged_in_client, user):
+    response = logged_in_client.post("/logout", follow_redirects=True)
 
     assert response.status_code == 200
     assert LOGGED_OUT_MESSAGE in response.text
 
 
-def test_get_logout_returns_405(client, user):
-    with client.session_transaction() as sess:
-        sess["_user_id"] = str(user.id)
-
-    response = client.get("/logout")
+def test_get_logout_returns_405(logged_in_client, user):
+    response = logged_in_client.get("/logout")
 
     assert response.status_code == 405
 
-    with client.session_transaction() as sess:
+    with logged_in_client.session_transaction() as sess:
         assert sess["_user_id"] == str(user.id)
 
 
@@ -218,11 +209,8 @@ def test_logged_out_user_sees_login_and_register_in_navbar(client):
     assert "Log out" not in response.text
 
 
-def test_logged_in_user_sees_his_name_and_logout_in_navbar(client, user):
-    with client.session_transaction() as sess:
-        sess["_user_id"] = str(user.id)
-
-    response = client.get("/")
+def test_logged_in_user_sees_his_name_and_logout_in_navbar(logged_in_client, user):
+    response = logged_in_client.get("/")
 
     assert response.status_code == 200
     assert f'<span class="navbar-text">{user.username}</span>' in response.text
