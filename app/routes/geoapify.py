@@ -1,5 +1,6 @@
 import requests
 from flask import Blueprint, current_app, jsonify, request
+from flask_login import login_required
 
 from app.services.cafe_lookup import mark_existing_cafes
 
@@ -12,6 +13,7 @@ geoapify_bp = Blueprint("geoapify", __name__)
 
 
 @geoapify_bp.route("/api/geoapify/autocomplete")
+@login_required
 def geoapify_autocomplete():
     api_key = current_app.config.get("GEOAPIFY_API_KEY")
 
@@ -55,6 +57,7 @@ def geoapify_autocomplete():
 
 
 @geoapify_bp.route("/api/geoapify/place-details")
+@login_required
 def geoapify_place_details():
     api_key = current_app.config.get("GEOAPIFY_API_KEY")
 

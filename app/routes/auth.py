@@ -1,9 +1,10 @@
 from urllib.parse import urlsplit
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_user, login_required, logout_user
 from sqlalchemy import select
 
+from app.errors import wants_json
 from app.extensions import db, login_manager
 from app.forms.auth import RegistrationForm, LoginForm
 from app.models.user import User
@@ -88,7 +89,14 @@ def logout():
     flash(LOGGED_OUT_MESSAGE, "info")
     return redirect(url_for("main.home"))
 
+
 @login_manager.unauthorized_handler
 def unauthorized():
+    if wants_json():
+        return jsonify({
+            "success": False,
+            "errors": {"auth": LOGIN_REQUIRED_MESSAGE},
+        }), 401
+
     flash(LOGIN_REQUIRED_MESSAGE, "info")
     return redirect(url_for("auth.login", next=request.path))
