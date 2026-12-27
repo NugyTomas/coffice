@@ -1,6 +1,6 @@
+from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
-from app.constants import ANONYMOUS_USER_ID
 from app.extensions import db
 from app.models.user import User
 
@@ -28,4 +28,4 @@ def register_user(username, email, password):
 
 def get_current_user_id():
     """Returns a temporary user ID until login is implemented."""
-    return ANONYMOUS_USER_ID
+    return current_user.id

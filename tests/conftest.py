@@ -4,7 +4,6 @@ from app import create_app
 from app.config import TestConfig
 from app.extensions import db
 from app.models import User
-from app.constants import ANONYMOUS_USER_ID
 
 
 @pytest.fixture
@@ -100,7 +99,6 @@ def db_session(app):
 @pytest.fixture(autouse=True)
 def user(db_session):
     user = User(
-        id=ANONYMOUS_USER_ID,
         username="tester",
         email="tester@example.com",
         password_hash="x",

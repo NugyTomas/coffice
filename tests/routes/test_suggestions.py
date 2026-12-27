@@ -8,9 +8,8 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
-from app.constants import ANONYMOUS_USER_ID
 from app.enums import CafeStatus
-from app.models import Cafe
+from app.models import Cafe, User
 from app.services import suggestions
 from app.routes.auth import LOGIN_REQUIRED_MESSAGE
 from app.routes.suggestions import DUPLICATE_CAFE_ERROR
@@ -97,6 +96,20 @@ def test_logged_out_user_cannot_post_cafe_suggestion(client, db_session,  valid_
     assert after_count == before_count
 
 
+def test_cafe_suggestion_is_saved_with_logged_in_user_as_author(client, db_session, valid_suggestion):
+    other_user = User(username="other", email="other@example.com", password_hash="x")
+    db_session.add(other_user)
+    db_session.commit()
+
+    with client.session_transaction() as sess:
+        sess["_user_id"] = str(other_user.id)
+
+    client.post("/api/cafe-suggestions", data={"suggestion": json.dumps(valid_suggestion)})
+
+    cafe = db_session.scalars(select(Cafe)).one()
+    assert cafe.submitted_by_id == other_user.id
+
+
 def test_missing_longitude_returns_400(logged_in_client, valid_suggestion):
     data = copy.deepcopy(valid_suggestion)
     del data["cafe"]["longitude"]
@@ -163,7 +176,7 @@ def test_client_cannot_set_id(logged_in_client, valid_suggestion, db_session, se
 @pytest.mark.parametrize("section", [
     "cafe",
     "cafe_review"])
-def test_client_cannot_set_submitter_id(logged_in_client, valid_suggestion, db_session, section):
+def test_client_cannot_set_submitter_id(logged_in_client, valid_suggestion, db_session, section, user):
     data = copy.deepcopy(valid_suggestion)
     data[section]["submitted_by_id"] = 42
 
@@ -172,9 +185,9 @@ def test_client_cannot_set_submitter_id(logged_in_client, valid_suggestion, db_s
 
     cafe = db_session.scalars(select(Cafe)).one()
     if section == "cafe":
-        assert cafe.submitted_by_id == ANONYMOUS_USER_ID
+        assert cafe.submitted_by_id == user.id
     elif section == "cafe_review":
-        assert cafe.reviews[0].submitted_by_id == ANONYMOUS_USER_ID
+        assert cafe.reviews[0].submitted_by_id == user.id
 
 
 def test_client_cannot_set_created_at(logged_in_client, valid_suggestion, db_session):
