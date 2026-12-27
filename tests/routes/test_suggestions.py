@@ -12,6 +12,7 @@ from app.constants import ANONYMOUS_USER_ID
 from app.enums import CafeStatus
 from app.models import Cafe
 from app.services import suggestions
+from app.routes.auth import LOGIN_REQUIRED_MESSAGE
 from app.routes.suggestions import DUPLICATE_CAFE_ERROR
 from app.validators.photos import INVALID_PHOTO_ERROR
 from tests.helpers import make_photo
@@ -55,13 +56,25 @@ def test_home_page(client):
     'name="userRating"',
     'id="cafe-photo-input"',
 ])
-def test_suggest_cafe_page_contains_form_fields(client, expected_element):
-    response = client.get("/suggest-cafe")
+def test_suggest_cafe_page_contains_form_fields(logged_in_client, expected_element):
+    response = logged_in_client.get("/suggest-cafe")
 
     assert response.status_code == 200
-    html = response.text
+    assert expected_element in response.text
 
-    assert expected_element in html
+
+def test_suggest_page_redirects_logged_out_user_to_login(client):
+    response = client.get("/suggest-cafe")
+
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/login?next=/suggest-cafe"
+
+
+def test_suggest_page_shows_login_required_message_to_logged_out_user(client):
+    response = client.get("/suggest-cafe", follow_redirects=True)
+
+    assert response.status_code == 200
+    assert LOGIN_REQUIRED_MESSAGE in response.text
 
 
 def test_create_cafe_suggestion_success(client, valid_suggestion):

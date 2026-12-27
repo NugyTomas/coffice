@@ -1,4 +1,5 @@
 from flask import Blueprint, render_template
+from flask_login import login_required
 
 from app.enums import WeekDay
 
@@ -11,5 +12,6 @@ def home():
 
 
 @main_bp.route("/suggest-cafe")
+@login_required
 def suggest_cafe():
     return render_template("suggest-cafe.html", weekdays=[d.value for d in WeekDay])

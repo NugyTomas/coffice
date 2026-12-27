@@ -4,7 +4,7 @@ from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_user, login_required, logout_user
 from sqlalchemy import select
 
-from app.extensions import db
+from app.extensions import db, login_manager
 from app.forms.auth import RegistrationForm, LoginForm
 from app.models.user import User
 from app.services.auth import DuplicateUserError, register_user
@@ -12,6 +12,7 @@ from app.services.auth import DuplicateUserError, register_user
 INVALID_CREDENTIALS_MESSAGE = "Invalid email or password."
 LOGGED_OUT_MESSAGE = "You have been logged out."
 USERNAME_OR_EMAIL_ALREADY_TAKEN_MESSAGE = "Username or email is already taken."
+LOGIN_REQUIRED_MESSAGE = "Please log in to suggest a café."
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -86,3 +87,8 @@ def logout():
     logout_user()
     flash(LOGGED_OUT_MESSAGE, "info")
     return redirect(url_for("main.home"))
+
+@login_manager.unauthorized_handler
+def unauthorized():
+    flash(LOGIN_REQUIRED_MESSAGE, "info")
+    return redirect(url_for("auth.login", next=request.path))

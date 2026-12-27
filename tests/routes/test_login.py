@@ -125,11 +125,8 @@ def test_empty_required_field_does_not_log_in_and_shows_error_message(
         assert "_user_id" not in sess
 
 
-def test_logged_in_user_is_redirected_from_login(client, user):
-    with client.session_transaction() as sess:
-        sess["_user_id"] = str(user.id)
-
-    response = client.get("/login")
+def test_logged_in_user_is_redirected_from_login(logged_in_client, user):
+    response = logged_in_client.get("/login")
 
     assert response.status_code == 302
     assert response.headers["Location"] == "/"
