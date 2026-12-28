@@ -22,13 +22,13 @@ def test_get_nonexistent_url_returns_404_for_web(client):
     assert response.mimetype == "text/html"
 
 
-def test_unexpected_python_exception_returns_500_for_api(client, monkeypatch, valid_suggestion):
+def test_unexpected_python_exception_returns_500_for_api(logged_in_client, monkeypatch, valid_suggestion):
     def raise_value_error(*args, **kwargs):
         raise ValueError("Test error")
 
     monkeypatch.setattr(suggestions, "create_cafe_suggestion", raise_value_error)
 
-    response = client.post('/api/cafe-suggestions', data={"suggestion": json.dumps(valid_suggestion)})
+    response = logged_in_client.post('/api/cafe-suggestions', data={"suggestion": json.dumps(valid_suggestion)})
 
     assert response.status_code == 500
     assert response.mimetype == "application/json"
@@ -46,10 +46,10 @@ def test_get_cafe_suggestions_returns_405_for_api(client):
     assert response.get_json()["errors"]["request"]
 
 
-def test_request_too_large_returns_413_for_api(app, client):
+def test_request_too_large_returns_413_for_api(app, logged_in_client):
     app.config["MAX_CONTENT_LENGTH"] = 100
 
-    response = client.post('/api/cafe-suggestions', data="x" * 101, content_type="application/x-www-form-urlencoded")
+    response = logged_in_client.post('/api/cafe-suggestions', data="x" * 101, content_type="application/x-www-form-urlencoded")
 
     assert response.status_code == 413
     assert response.mimetype == "application/json"

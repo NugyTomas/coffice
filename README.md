@@ -16,10 +16,12 @@ Users can suggest new cafés through a multi-step form.
 - Multi-step form with client-side and server-side validation
 - Photo uploads with file type, size, and content validation
 - Detection of cafés that are already in the database or are waiting for approval
+- User registration and login (hashed passwords, CSRF protection)
+- Only logged-in users can suggest cafés
 
 ## Technologies
 
-Python, Flask, SQLAlchemy (SQLite), JavaScript, Bootstrap 5, Geoapify API
+Python, Flask, Flask-Login, Flask-WTF, SQLAlchemy (SQLite), JavaScript, Bootstrap 5, Geoapify API
 
 ## How to run it
 
@@ -53,11 +55,17 @@ Python, Flask, SQLAlchemy (SQLite), JavaScript, Bootstrap 5, Geoapify API
 
    `copy .env.example .env`
 
-   Fill in the required values in `.env`, including your Geoapify API key.
+   Fill in the required values in `.env`, including your Geoapify API key
+   and a `SECRET_KEY` (used for sessions and CSRF protection).
+   You can generate one with:
+
+   `python -c "import secrets; print(secrets.token_hex(32))"`
 
 6. Apply database migrations:
 
    `flask --app run.py db upgrade`
+
+   Run it again after every git pull that includes a new migration.
 
 7. Run the application:
 
@@ -66,7 +74,6 @@ Python, Flask, SQLAlchemy (SQLite), JavaScript, Bootstrap 5, Geoapify API
 ## Planned Features
 
 - [ ] Admin login and café suggestion approval
-- [ ] User registration and login
 - [ ] Café listing and filtering
 - [ ] Ability for users to suggest café changes and write reviews
 

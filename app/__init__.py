@@ -3,7 +3,8 @@ from flask import Flask
 from app import models  # noqa: F401
 from app.config import get_config
 from app.errors import register_error_handlers
-from app.extensions import db, migrate
+from app.extensions import csrf, db, login_manager, migrate
+from app.routes.auth import auth_bp
 from app.routes.geoapify import geoapify_bp
 from app.routes.main import main_bp
 from app.routes.suggestions import suggestions_bp
@@ -23,9 +24,12 @@ def create_app(config_class=None):
 
     db.init_app(app)
     migrate.init_app(app, db)
+    login_manager.init_app(app)
+    csrf.init_app(app)
 
     app.register_blueprint(main_bp)
     app.register_blueprint(geoapify_bp)
     app.register_blueprint(suggestions_bp)
+    app.register_blueprint(auth_bp)
 
     return app

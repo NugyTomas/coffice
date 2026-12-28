@@ -1,4 +1,5 @@
 from flask import Blueprint, jsonify, request
+from flask_login import login_required
 
 from app.services.auth import get_current_user_id
 from app.services.suggestions import DuplicateCafeError, create_cafe_suggestion
@@ -11,6 +12,7 @@ suggestions_bp = Blueprint('suggestions', __name__)
 
 
 @suggestions_bp.route("/api/cafe-suggestions", methods=['POST'])
+@login_required
 def submit_cafe_suggestion():
     suggestion_json = request.form.get("suggestion")
     photos = request.files.getlist("photos")

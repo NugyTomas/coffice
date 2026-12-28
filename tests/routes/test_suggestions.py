@@ -8,10 +8,10 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
-from app.constants import ANONYMOUS_USER_ID
 from app.enums import CafeStatus
-from app.models import Cafe
+from app.models import Cafe, User
 from app.services import suggestions
+from app.routes.auth import LOGIN_REQUIRED_MESSAGE
 from app.routes.suggestions import DUPLICATE_CAFE_ERROR
 from app.validators.photos import INVALID_PHOTO_ERROR
 from tests.helpers import make_photo
@@ -55,49 +55,90 @@ def test_home_page(client):
     'name="userRating"',
     'id="cafe-photo-input"',
 ])
-def test_suggest_cafe_page_contains_form_fields(client, expected_element):
-    response = client.get("/suggest-cafe")
+def test_suggest_cafe_page_contains_form_fields(logged_in_client, expected_element):
+    response = logged_in_client.get("/suggest-cafe")
 
     assert response.status_code == 200
-    html = response.text
-
-    assert expected_element in html
+    assert expected_element in response.text
 
 
-def test_create_cafe_suggestion_success(client, valid_suggestion):
-    response = client.post('/api/cafe-suggestions', data={"suggestion": json.dumps(valid_suggestion)})
+def test_suggest_page_redirects_logged_out_user_to_login(client):
+    response = client.get("/suggest-cafe")
+
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/login?next=/suggest-cafe"
+
+
+def test_suggest_page_shows_login_required_message_to_logged_out_user(client):
+    response = client.get("/suggest-cafe", follow_redirects=True)
+
+    assert response.status_code == 200
+    assert LOGIN_REQUIRED_MESSAGE in response.text
+
+
+def test_create_cafe_suggestion_success(logged_in_client, valid_suggestion):
+    response = logged_in_client.post('/api/cafe-suggestions', data={"suggestion": json.dumps(valid_suggestion)})
     assert response.status_code == 201
 
 
-def test_missing_longitude_returns_400(client, valid_suggestion):
+def test_logged_out_user_cannot_post_cafe_suggestion(client, db_session,  valid_suggestion):
+    before_count = db_session.scalar(select(func.count()).select_from(Cafe))
+
+    response = client.post(
+        '/api/cafe-suggestions',
+        data={"suggestion": json.dumps(valid_suggestion)}
+    )
+
+    assert response.status_code == 401
+    assert response.get_json()["errors"]["auth"] == LOGIN_REQUIRED_MESSAGE
+
+    after_count = db_session.scalar(select(func.count()).select_from(Cafe))
+    assert after_count == before_count
+
+
+def test_cafe_suggestion_is_saved_with_logged_in_user_as_author(client, db_session, valid_suggestion):
+    other_user = User(username="other", email="other@example.com", password_hash="x")
+    db_session.add(other_user)
+    db_session.commit()
+
+    with client.session_transaction() as sess:
+        sess["_user_id"] = str(other_user.id)
+
+    client.post("/api/cafe-suggestions", data={"suggestion": json.dumps(valid_suggestion)})
+
+    cafe = db_session.scalars(select(Cafe)).one()
+    assert cafe.submitted_by_id == other_user.id
+
+
+def test_missing_longitude_returns_400(logged_in_client, valid_suggestion):
     data = copy.deepcopy(valid_suggestion)
     del data["cafe"]["longitude"]
 
-    response = client.post('/api/cafe-suggestions', data={"suggestion": json.dumps(data)})
+    response = logged_in_client.post('/api/cafe-suggestions', data={"suggestion": json.dumps(data)})
     assert response.status_code == 400
     assert "longitude" in response.get_json()["errors"]
 
 
-def test_duplicated_cafe_suggestion_returns_409(client, valid_suggestion):
-    response = client.post('/api/cafe-suggestions', data={"suggestion": json.dumps(valid_suggestion)})
+def test_duplicated_cafe_suggestion_returns_409(logged_in_client, valid_suggestion):
+    response = logged_in_client.post('/api/cafe-suggestions', data={"suggestion": json.dumps(valid_suggestion)})
     assert response.status_code == 201
 
-    response = client.post('/api/cafe-suggestions', data={"suggestion": json.dumps(valid_suggestion)})
+    response = logged_in_client.post('/api/cafe-suggestions', data={"suggestion": json.dumps(valid_suggestion)})
     assert response.status_code == 409
 
 
-def test_status_of_created_cafe_suggestion(client, db_session, valid_suggestion):
+def test_status_of_created_cafe_suggestion(logged_in_client, db_session, valid_suggestion):
     data = copy.deepcopy(valid_suggestion)
     data["cafe"]["status"] = "approved"
 
-    response = client.post('/api/cafe-suggestions', data={"suggestion": json.dumps(data)})
+    response = logged_in_client.post('/api/cafe-suggestions', data={"suggestion": json.dumps(data)})
     assert response.status_code == 201
 
     cafe = db_session.scalars(select(Cafe)).one()
     assert cafe.status == CafeStatus.PENDING
 
 
-def test_invalid_opening_hours_intervals(client, valid_suggestion, db_session):
+def test_invalid_opening_hours_intervals(logged_in_client, valid_suggestion, db_session):
     data = copy.deepcopy(valid_suggestion)
     data["cafe_opening_hours"]["monday"]["intervals"] = [
         {"open": "25:70", "close": "20:00"}
@@ -105,7 +146,7 @@ def test_invalid_opening_hours_intervals(client, valid_suggestion, db_session):
 
     before_count = db_session.scalar(select(func.count()).select_from(Cafe))
 
-    response = client.post('/api/cafe-suggestions', data={"suggestion": json.dumps(data)})
+    response = logged_in_client.post('/api/cafe-suggestions', data={"suggestion": json.dumps(data)})
     assert response.status_code == 400
 
     after_count = db_session.scalar(select(func.count()).select_from(Cafe))
@@ -116,11 +157,11 @@ def test_invalid_opening_hours_intervals(client, valid_suggestion, db_session):
     "cafe",
     "cafe_features",
     "cafe_review"])
-def test_client_cannot_set_id(client, valid_suggestion, db_session, section):
+def test_client_cannot_set_id(logged_in_client, valid_suggestion, db_session, section):
     data = copy.deepcopy(valid_suggestion)
     data[section]["id"] = 999
 
-    response = client.post('/api/cafe-suggestions', data={"suggestion": json.dumps(data)})
+    response = logged_in_client.post('/api/cafe-suggestions', data={"suggestion": json.dumps(data)})
     assert response.status_code == 201
 
     cafe = db_session.scalars(select(Cafe)).one()
@@ -135,46 +176,46 @@ def test_client_cannot_set_id(client, valid_suggestion, db_session, section):
 @pytest.mark.parametrize("section", [
     "cafe",
     "cafe_review"])
-def test_client_cannot_set_submitter_id(client, valid_suggestion, db_session, section):
+def test_client_cannot_set_submitter_id(logged_in_client, valid_suggestion, db_session, section, user):
     data = copy.deepcopy(valid_suggestion)
     data[section]["submitted_by_id"] = 42
 
-    response = client.post("/api/cafe-suggestions", data={"suggestion": json.dumps(data)})
+    response = logged_in_client.post("/api/cafe-suggestions", data={"suggestion": json.dumps(data)})
     assert response.status_code == 201
 
     cafe = db_session.scalars(select(Cafe)).one()
     if section == "cafe":
-        assert cafe.submitted_by_id == ANONYMOUS_USER_ID
+        assert cafe.submitted_by_id == user.id
     elif section == "cafe_review":
-        assert cafe.reviews[0].submitted_by_id == ANONYMOUS_USER_ID
+        assert cafe.reviews[0].submitted_by_id == user.id
 
 
-def test_client_cannot_set_created_at(client, valid_suggestion, db_session):
+def test_client_cannot_set_created_at(logged_in_client, valid_suggestion, db_session):
     data = copy.deepcopy(valid_suggestion)
     data["cafe"]["created_at"] = "2000-01-01"
 
     request_time = datetime.now()
 
-    response = client.post('/api/cafe-suggestions', data={"suggestion": json.dumps(data)})
+    response = logged_in_client.post('/api/cafe-suggestions', data={"suggestion": json.dumps(data)})
     assert response.status_code == 201
 
     cafe = db_session.scalars(select(Cafe)).one()
     assert request_time <= cafe.created_at <= datetime.now()
 
 
-def test_cafe_suggestion_without_external_place_id_returns_201(client, valid_suggestion, db_session):
+def test_cafe_suggestion_without_external_place_id_returns_201(logged_in_client, valid_suggestion, db_session):
     data = copy.deepcopy(valid_suggestion)
     del data["cafe"]["external_place_id"]
 
-    response = client.post('/api/cafe-suggestions', data={"suggestion": json.dumps(data)})
+    response = logged_in_client.post('/api/cafe-suggestions', data={"suggestion": json.dumps(data)})
     assert response.status_code == 201
 
     cafe = db_session.scalars(select(Cafe)).one()
     assert cafe.external_place_id is None
 
 
-def test_integrity_error_returns_409_and_cleans_uploads(app, client, monkeypatch, valid_suggestion, db_session):
-    response = client.post('/api/cafe-suggestions', data={"suggestion": json.dumps(valid_suggestion)})
+def test_integrity_error_returns_409_and_cleans_uploads(app, logged_in_client, monkeypatch, valid_suggestion, db_session):
+    response = logged_in_client.post('/api/cafe-suggestions', data={"suggestion": json.dumps(valid_suggestion)})
     assert response.status_code == 201
 
     real_check = suggestions.check_for_duplicated_cafe
@@ -205,7 +246,7 @@ def test_integrity_error_returns_409_and_cleans_uploads(app, client, monkeypatch
         mock_commit
     )
 
-    response = client.post("/api/cafe-suggestions",
+    response = logged_in_client.post("/api/cafe-suggestions",
                            data={"suggestion": json.dumps(valid_suggestion), "photos": make_photo("test.jpg")})
     upload_folder = Path(app.config["UPLOAD_FOLDER"])
 
@@ -229,15 +270,15 @@ def test_integrity_error_returns_409_and_cleans_uploads(app, client, monkeypatch
         {"suggestion": "[]"},
     ],
 )
-def test_invalid_suggestion_json_returns_400(client, data):
-    response = client.post("/api/cafe-suggestions", data=data)
+def test_invalid_suggestion_json_returns_400(logged_in_client, data):
+    response = logged_in_client.post("/api/cafe-suggestions", data=data)
 
     assert response.status_code == 400
     assert "suggestion" in response.get_json()["errors"]
 
 
-def test_cafe_suggestion_with_valid_photo_returns_201(app, client, valid_suggestion):
-    response = client.post("/api/cafe-suggestions",
+def test_cafe_suggestion_with_valid_photo_returns_201(app, logged_in_client, valid_suggestion):
+    response = logged_in_client.post("/api/cafe-suggestions",
                            data={"suggestion": json.dumps(valid_suggestion), "photos": make_photo("test.jpg")})
     upload_folder = Path(app.config["UPLOAD_FOLDER"])
 
@@ -245,8 +286,8 @@ def test_cafe_suggestion_with_valid_photo_returns_201(app, client, valid_suggest
     assert len(list(upload_folder.iterdir())) == 1
 
 
-def test_cafe_suggestion_with_invalid_photo_returns_400(app, client, valid_suggestion):
-    response = client.post("/api/cafe-suggestions",
+def test_cafe_suggestion_with_invalid_photo_returns_400(app, logged_in_client, valid_suggestion):
+    response = logged_in_client.post("/api/cafe-suggestions",
                            data={"suggestion": json.dumps(valid_suggestion),
                                  "photos": (BytesIO(b"This is not an image"), "test.jpg")})
     upload_folder = Path(app.config["UPLOAD_FOLDER"])
