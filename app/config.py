@@ -41,7 +41,8 @@ class ProductionConfig(Config):
     APP_ENV = "production"
     DEBUG = False
     SECRET_KEY = os.environ.get("SECRET_KEY")
-
+    SESSION_COOKIE_SECURE = True
+    SESSION_COOKIE_SAMESITE = "Lax"
 
 ENV_CONFIGS = {
     "development": DevelopmentConfig,

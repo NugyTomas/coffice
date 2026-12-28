@@ -27,5 +27,4 @@ def register_user(username, email, password):
 
 
 def get_current_user_id():
-    """Returns a temporary user ID until login is implemented."""
     return current_user.id

@@ -30,3 +30,12 @@ def test_get_config_without_app_env_returns_development_config(monkeypatch):
     monkeypatch.delenv("APP_ENV", raising=False)
 
     assert get_config() is DevelopmentConfig
+
+
+def test_production_session_cookie_is_hardened():
+    assert ProductionConfig.SESSION_COOKIE_SECURE is True
+    assert ProductionConfig.SESSION_COOKIE_SAMESITE == "Lax"
+
+
+def test_development_session_cookie_is_not_secure():
+    assert not getattr(DevelopmentConfig, "SESSION_COOKIE_SECURE", False)
