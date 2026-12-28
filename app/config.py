@@ -44,6 +44,7 @@ class ProductionConfig(Config):
     SESSION_COOKIE_SECURE = True
     SESSION_COOKIE_SAMESITE = "Lax"
 
+
 ENV_CONFIGS = {
     "development": DevelopmentConfig,
     "production": ProductionConfig,

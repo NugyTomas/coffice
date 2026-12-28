@@ -213,3 +213,9 @@ def test_logged_in_user_sees_his_name_and_logout_in_navbar(logged_in_client, use
     assert f'<span class="navbar-text">{user.username}</span>' in response.text
     assert "Log out" in response.text
     assert 'href="/login"' not in response.text
+
+def test_logged_out_user_post_on_logout_is_redirected_to_login(client):
+    response = client.post("/logout")
+
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/login"

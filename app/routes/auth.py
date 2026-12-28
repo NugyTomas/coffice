@@ -13,7 +13,7 @@ from app.services.auth import DuplicateUserError, register_user
 INVALID_CREDENTIALS_MESSAGE = "Invalid email or password."
 LOGGED_OUT_MESSAGE = "You have been logged out."
 USERNAME_OR_EMAIL_ALREADY_TAKEN_MESSAGE = "Username or email is already taken."
-LOGIN_REQUIRED_MESSAGE = "Please log in to suggest a café."
+LOGIN_REQUIRED_MESSAGE = "Please log in to continue."
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -99,4 +99,7 @@ def unauthorized():
         }), 401
 
     flash(LOGIN_REQUIRED_MESSAGE, "info")
-    return redirect(url_for("auth.login", next=request.path))
+
+    if request.method == "GET":
+        return redirect(url_for("auth.login", next=request.path))
+    return redirect(url_for("auth.login"))
