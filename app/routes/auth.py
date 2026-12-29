@@ -45,12 +45,7 @@ def register():
 
 
 def is_safe_redirect_url(target):
-    if (
-            not target
-            or not target.startswith("/")
-            or target.startswith("//")
-            or "\\" in target
-    ):
+    if not target or not target.startswith("/") or target.startswith("//") or "\\" in target:
         return False
 
     parsed = urlsplit(target)
@@ -93,10 +88,12 @@ def logout():
 @login_manager.unauthorized_handler
 def unauthorized():
     if wants_json():
-        return jsonify({
-            "success": False,
-            "errors": {"auth": LOGIN_REQUIRED_MESSAGE},
-        }), 401
+        return jsonify(
+            {
+                "success": False,
+                "errors": {"auth": LOGIN_REQUIRED_MESSAGE},
+            }
+        ), 401
 
     flash(LOGIN_REQUIRED_MESSAGE, "info")
 

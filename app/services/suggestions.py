@@ -3,16 +3,15 @@ import os
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from app.enums import (CafeStatus,
-                       OpeningDayStatus,
-                       WeekDay)
+from app.enums import CafeStatus, OpeningDayStatus, WeekDay
 from app.extensions import db
-from app.models import (Cafe,
-                        CafeFeature,
-                        CafePhoto,
-                        OpeningHours,
-                        Review,
-                        )
+from app.models import (
+    Cafe,
+    CafeFeature,
+    CafePhoto,
+    OpeningHours,
+    Review,
+)
 from app.services.photos import save_cafe_photo, delete_photo_files
 
 
@@ -23,11 +22,7 @@ class DuplicateCafeError(Exception):
 def add_opening_hours(new_cafe, cafe_opening_hours_data):
     for day, data in cafe_opening_hours_data.items():
         day_status = data["status"]
-        intervals = (
-            data["intervals"]
-            if day_status == OpeningDayStatus.OPEN
-            else [{}]
-        )
+        intervals = data["intervals"] if day_status == OpeningDayStatus.OPEN else [{}]
 
         for interval in intervals:
             opening_time = interval.get("open")
@@ -40,16 +35,16 @@ def add_opening_hours(new_cafe, cafe_opening_hours_data):
                 close_time=closing_time,
             )
 
-            new_cafe.opening_hours.append(
-                cafe_opening_hours
-            )
+            new_cafe.opening_hours.append(cafe_opening_hours)
 
 
 def check_for_duplicated_cafe(external_place_id):
     if not external_place_id:
         return
 
-    database_selection = select(Cafe.external_place_id).where(Cafe.external_place_id == external_place_id)
+    database_selection = select(Cafe.external_place_id).where(
+        Cafe.external_place_id == external_place_id
+    )
     existing_cafe = db.session.scalar(database_selection)
 
     if existing_cafe is not None:
@@ -57,11 +52,11 @@ def check_for_duplicated_cafe(external_place_id):
 
 
 def build_cafe_suggestion(
-        basic_info,
-        features,
-        opening_hours,
-        review,
-        submitted_by_id,
+    basic_info,
+    features,
+    opening_hours,
+    review,
+    submitted_by_id,
 ):
     new_cafe = Cafe(
         **basic_info,
@@ -73,9 +68,7 @@ def build_cafe_suggestion(
 
     add_opening_hours(new_cafe, opening_hours)
 
-    new_cafe.reviews.append(
-        Review(**review, submitted_by_id=submitted_by_id)
-    )
+    new_cafe.reviews.append(Review(**review, submitted_by_id=submitted_by_id))
 
     return new_cafe
 
@@ -98,9 +91,7 @@ def create_cafe_suggestion(basic_info, features, opening_hours, review, photos, 
             photo_path, image_url = save_cafe_photo(photo, extension)
             saved_photo_paths.append(photo_path)
 
-            new_cafe_photo = CafePhoto(
-                image_url=image_url
-            )
+            new_cafe_photo = CafePhoto(image_url=image_url)
             new_cafe.photos.append(new_cafe_photo)
 
         db.session.add(new_cafe)

@@ -68,7 +68,7 @@ def test_create_cafe_suggestion_success(db_session, user, valid_suggestion):
 
 
 def test_cafe_external_place_id_is_not_duplicate(valid_suggestion):
-    cafe_external_place_id = valid_suggestion['cafe']['external_place_id']
+    cafe_external_place_id = valid_suggestion["cafe"]["external_place_id"]
 
     check_for_duplicated_cafe(cafe_external_place_id)
 
@@ -177,9 +177,12 @@ def test_integrity_error_from_duplicate_becomes_duplicate_error(
     assert basic_info_db_count == 1
 
     upload_folder = Path(current_app.config["UPLOAD_FOLDER"])
-    assert len(
-        list(upload_folder.iterdir()),
-    ) == 1  # photo from the first, successful cafe
+    assert (
+        len(
+            list(upload_folder.iterdir()),
+        )
+        == 1
+    )  # photo from the first, successful cafe
 
 
 def test_other_integrity_error_is_not_reported_as_duplicate(

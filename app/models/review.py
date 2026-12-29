@@ -10,6 +10,7 @@ if TYPE_CHECKING:
     from app.models.cafe import Cafe
     from app.models.user import User
 
+
 class Review(db.Model):
     __tablename__ = "reviews"
 
@@ -23,5 +24,7 @@ class Review(db.Model):
     cafe: Mapped["Cafe"] = relationship(back_populates="reviews")
     user: Mapped["User"] = relationship(back_populates="reviews")
 
-    __table_args__ = (UniqueConstraint("submitted_by_id", "cafe_id", name="unique_user_cafe_review"),
-                      CheckConstraint("rating BETWEEN 1 AND 5", name="rating_between_1_and_5"),)
+    __table_args__ = (
+        UniqueConstraint("submitted_by_id", "cafe_id", name="unique_user_cafe_review"),
+        CheckConstraint("rating BETWEEN 1 AND 5", name="rating_between_1_and_5"),
+    )

@@ -8,19 +8,25 @@ from app.services.cafe_lookup import mark_existing_cafes
 
 
 def make_cafe(db_session, user, external_place_id, status=CafeStatus.APPROVED):
-    cafe = Cafe(external_place_id=external_place_id, name="Test", address="Testovaci 1", city="Brno",
-                postal_code="602 00", latitude=49.2, longitude=16.6,
-                coffee_quality=CoffeeQuality.UNKNOWN, price_level=CafePrice.UNKNOWN,
-                status=status, submitted_by_id=user.id)
+    cafe = Cafe(
+        external_place_id=external_place_id,
+        name="Test",
+        address="Testovaci 1",
+        city="Brno",
+        postal_code="602 00",
+        latitude=49.2,
+        longitude=16.6,
+        coffee_quality=CoffeeQuality.UNKNOWN,
+        price_level=CafePrice.UNKNOWN,
+        status=status,
+        submitted_by_id=user.id,
+    )
     db_session.add(cafe)
     db_session.commit()
 
 
 def geoapify_result(place_id, category="catering.cafe"):
-    return {
-        "category": category,
-        "place_id": place_id
-    }
+    return {"category": category, "place_id": place_id}
 
 
 def test_existing_approved_cafe_is_marked(db_session, user):
@@ -53,7 +59,7 @@ def test_cafe_not_in_database_is_not_marked():
 
 def test_non_cafe_category_is_not_marked(db_session, user):
     external_place_id = "abc"
-    make_cafe(db_session,user, external_place_id, CafeStatus.PENDING)
+    make_cafe(db_session, user, external_place_id, CafeStatus.PENDING)
     data = {"results": [geoapify_result(external_place_id, "catering.restaurant")]}
 
     marked_data = mark_existing_cafes(data)
@@ -66,13 +72,13 @@ def test_non_cafe_category_is_not_marked(db_session, user):
     [
         {},
         {"results": []},
-        {"results":
-            [
+        {
+            "results": [
                 {
                     "category": "catering.cafe",
                 }
             ]
-        }
+        },
     ],
 )
 def test_edge_cases_return_data_unchanged(data):
@@ -91,7 +97,7 @@ def test_multiple_results_are_marked_correctly(db_session, user):
     data = {
         "results": [
             geoapify_result(known_cafe_external_place_id),
-            geoapify_result(unknown_cafe_external_place_id)
+            geoapify_result(unknown_cafe_external_place_id),
         ]
     }
 
@@ -103,12 +109,12 @@ def test_multiple_results_are_marked_correctly(db_session, user):
 
 def test_restaurant_is_not_marked_when_cafe_and_restaurant_are_returned(db_session, user):
     external_place_id = "same-123"
-    make_cafe(db_session, user,  external_place_id)
+    make_cafe(db_session, user, external_place_id)
 
     data = {
         "results": [
             geoapify_result(external_place_id),
-            geoapify_result(external_place_id, "catering.restaurant")
+            geoapify_result(external_place_id, "catering.restaurant"),
         ]
     }
 

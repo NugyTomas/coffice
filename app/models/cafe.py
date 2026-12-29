@@ -5,13 +5,28 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import Integer, String, Time, Float, ForeignKey, Boolean, DateTime
 from sqlalchemy import Enum as SQLAlchemyEnum
 
-from app.enums import CafePrice, CoffeeQuality, WifiQuality, PowerOutlets, NoiseLevel, Seating, AirConditioning, \
-    TypicalOccupancy, FoodOptions, VegetarianOptions, CardPayment, OpeningDayStatus, WeekDay, CafeStatus
+from app.enums import (
+    CafePrice,
+    CoffeeQuality,
+    WifiQuality,
+    PowerOutlets,
+    NoiseLevel,
+    Seating,
+    AirConditioning,
+    TypicalOccupancy,
+    FoodOptions,
+    VegetarianOptions,
+    CardPayment,
+    OpeningDayStatus,
+    WeekDay,
+    CafeStatus,
+)
 from app.extensions import db
 
 if TYPE_CHECKING:
     from app.models.review import Review
     from app.models.user import User
+
 
 class Cafe(db.Model):
     __tablename__ = "cafes"
@@ -30,14 +45,24 @@ class Cafe(db.Model):
     instagram: Mapped[str | None] = mapped_column(String(31))
     coffee_quality: Mapped[CoffeeQuality] = mapped_column(SQLAlchemyEnum(CoffeeQuality))
     price_level: Mapped[CafePrice] = mapped_column(SQLAlchemyEnum(CafePrice))
-    status: Mapped[CafeStatus] = mapped_column(SQLAlchemyEnum(CafeStatus), default=CafeStatus.PENDING, nullable=False, index=True)
+    status: Mapped[CafeStatus] = mapped_column(
+        SQLAlchemyEnum(CafeStatus), default=CafeStatus.PENDING, nullable=False, index=True
+    )
     submitted_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, nullable=False)
 
-    opening_hours: Mapped[list["OpeningHours"]] = relationship(back_populates="cafe", cascade="all, delete-orphan")
-    photos: Mapped[list["CafePhoto"]] = relationship(back_populates="cafe", cascade="all, delete-orphan")
-    features: Mapped["CafeFeature"] = relationship(back_populates="cafe", uselist=False, cascade="all, delete-orphan")
-    reviews: Mapped[list["Review"]] = relationship(back_populates="cafe", cascade="all, delete-orphan")
+    opening_hours: Mapped[list["OpeningHours"]] = relationship(
+        back_populates="cafe", cascade="all, delete-orphan"
+    )
+    photos: Mapped[list["CafePhoto"]] = relationship(
+        back_populates="cafe", cascade="all, delete-orphan"
+    )
+    features: Mapped["CafeFeature"] = relationship(
+        back_populates="cafe", uselist=False, cascade="all, delete-orphan"
+    )
+    reviews: Mapped[list["Review"]] = relationship(
+        back_populates="cafe", cascade="all, delete-orphan"
+    )
     user: Mapped["User"] = relationship(back_populates="submitted_cafes")
 
 

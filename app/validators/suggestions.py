@@ -45,7 +45,9 @@ def validate_suggestion_data(suggestion_json, photos):
 
     # =================== CAFE_OPENING_HOURS ======================
     cafe_opening_hours_data = cafe_suggestion.get("cafe_opening_hours")
-    opening_hours_errors, cafe_opening_hours_data = validate_cafe_opening_hours_data(cafe_opening_hours_data)
+    opening_hours_errors, cafe_opening_hours_data = validate_cafe_opening_hours_data(
+        cafe_opening_hours_data
+    )
     errors |= opening_hours_errors
 
     # =================== CAFE_REVIEW ======================
@@ -60,4 +62,11 @@ def validate_suggestion_data(suggestion_json, photos):
         errors |= photos_errors
         cafe_photos = photos
 
-    return errors, cafe_basic_info_data, cafe_features_data, cafe_opening_hours_data, cafe_review_data, cafe_photos
+    return (
+        errors,
+        cafe_basic_info_data,
+        cafe_features_data,
+        cafe_opening_hours_data,
+        cafe_review_data,
+        cafe_photos,
+    )

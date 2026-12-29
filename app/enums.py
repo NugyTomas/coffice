@@ -1,16 +1,19 @@
 from enum import Enum as PythonEnum
 
+
 class CafePrice(PythonEnum):
     UNKNOWN = "unknown"
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"
 
+
 class CoffeeQuality(PythonEnum):
     UNKNOWN = "unknown"
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"
+
 
 class WifiQuality(PythonEnum):
     UNKNOWN = "unknown"
@@ -19,17 +22,20 @@ class WifiQuality(PythonEnum):
     STABLE = "stable"
     FAST = "fast"
 
+
 class PowerOutlets(PythonEnum):
     UNKNOWN = "unknown"
     UNAVAILABLE = "unavailable"
     LIMITED = "limited"
     EVERYWHERE = "everywhere"
 
+
 class NoiseLevel(PythonEnum):
     UNKNOWN = "unknown"
     NOISY = "noisy"
     MODERATE = "moderate"
     QUIET = "quiet"
+
 
 class Seating(PythonEnum):
     UNKNOWN = "unknown"
@@ -38,10 +44,12 @@ class Seating(PythonEnum):
     CASUAL = "casual"
     WORK_FRIENDLY = "work-friendly"
 
+
 class AirConditioning(PythonEnum):
     UNKNOWN = "unknown"
     NO = "no"
     YES = "yes"
+
 
 class TypicalOccupancy(PythonEnum):
     UNKNOWN = "unknown"
@@ -49,11 +57,13 @@ class TypicalOccupancy(PythonEnum):
     MODERATE = "moderate"
     BUSY = "busy"
 
+
 class FoodOptions(PythonEnum):
     UNKNOWN = "unknown"
     UNAVAILABLE = "unavailable"
     SNACKS = "snacks"
     GOOD_VARIETY = "good-variety"
+
 
 class VegetarianOptions(PythonEnum):
     UNKNOWN = "unknown"
@@ -61,15 +71,18 @@ class VegetarianOptions(PythonEnum):
     SNACKS = "snacks"
     GOOD_VARIETY = "good-variety"
 
+
 class CardPayment(PythonEnum):
     UNKNOWN = "unknown"
     YES = "yes"
     NO = "no"
 
+
 class OpeningDayStatus(PythonEnum):
     UNKNOWN = "unknown"
     CLOSED = "closed"
     OPEN = "open"
+
 
 class WeekDay(PythonEnum):
     MONDAY = "monday"
@@ -80,10 +93,7 @@ class WeekDay(PythonEnum):
     SATURDAY = "saturday"
     SUNDAY = "sunday"
 
+
 class CafeStatus(PythonEnum):
     PENDING = "pending"
     APPROVED = "approved"
-
-
-
-

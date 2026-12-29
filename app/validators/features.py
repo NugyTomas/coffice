@@ -1,13 +1,14 @@
-from app.enums import (WifiQuality,
-                       PowerOutlets,
-                       NoiseLevel,
-                       Seating,
-                       AirConditioning,
-                       TypicalOccupancy,
-                       FoodOptions,
-                       VegetarianOptions,
-                       CardPayment
-                       )
+from app.enums import (
+    WifiQuality,
+    PowerOutlets,
+    NoiseLevel,
+    Seating,
+    AirConditioning,
+    TypicalOccupancy,
+    FoodOptions,
+    VegetarianOptions,
+    CardPayment,
+)
 from app.validators.common import validate_choice
 
 

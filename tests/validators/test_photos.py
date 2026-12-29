@@ -3,24 +3,19 @@ from io import BytesIO
 import pytest
 from werkzeug.datastructures import FileStorage
 
-from app.validators.photos import (validate_cafe_photos,
-                                   PHOTO_LIST_ERROR,
-                                   PHOTO_COUNT_ERROR,
-                                   PHOTO_TYPE_ERROR,
-                                   PHOTO_EXTENSION_MISMATCH_ERROR,
-                                   INVALID_PHOTO_ERROR,
-                                   PHOTO_SIZE_ERROR,
-                                   )
+from app.validators.photos import (
+    validate_cafe_photos,
+    PHOTO_LIST_ERROR,
+    PHOTO_COUNT_ERROR,
+    PHOTO_TYPE_ERROR,
+    PHOTO_EXTENSION_MISMATCH_ERROR,
+    INVALID_PHOTO_ERROR,
+    PHOTO_SIZE_ERROR,
+)
 from tests.helpers import make_photo
 
 
-@pytest.mark.parametrize("raw", [
-    None,
-    "photo.jpg",
-    123,
-    {},
-    ()
-])
+@pytest.mark.parametrize("raw", [None, "photo.jpg", 123, {}, ()])
 def test_invalid_photos_data_type(raw):
     errors = validate_cafe_photos(raw)
 
@@ -50,13 +45,16 @@ def test_invalid_number_of_photos():
     assert errors == {"cafe_photos": PHOTO_COUNT_ERROR}
 
 
-@pytest.mark.parametrize("filename, fmt", [
-    ("photo.jpg", "JPEG"),
-    ("photo.jpeg", "JPEG"),
-    ("photo.png", "PNG"),
-    ("photo.webp", "WEBP"),
-    ("PHOTO.JPG", "JPEG")
-])
+@pytest.mark.parametrize(
+    "filename, fmt",
+    [
+        ("photo.jpg", "JPEG"),
+        ("photo.jpeg", "JPEG"),
+        ("photo.png", "PNG"),
+        ("photo.webp", "WEBP"),
+        ("PHOTO.JPG", "JPEG"),
+    ],
+)
 def test_valid_photo_formats(filename, fmt):
     photo = [make_photo(filename, fmt)]
 
@@ -66,12 +64,10 @@ def test_valid_photo_formats(filename, fmt):
     assert errors == {}
 
 
-@pytest.mark.parametrize("filename, fmt", [
-    ("photo.gif", "GIF"),
-    ("photo.bmp", "BMP"),
-    ("photo.tiff", "TIFF"),
-    ("photo", "JPEG")
-])
+@pytest.mark.parametrize(
+    "filename, fmt",
+    [("photo.gif", "GIF"), ("photo.bmp", "BMP"), ("photo.tiff", "TIFF"), ("photo", "JPEG")],
+)
 def test_invalid_photo_format(filename, fmt):
     photo = [make_photo(filename, fmt)]
 
@@ -80,12 +76,10 @@ def test_invalid_photo_format(filename, fmt):
     assert errors[f"cafe_photos_{filename}"] == [PHOTO_TYPE_ERROR]
 
 
-@pytest.mark.parametrize("filename, fmt", [
-    ("photo.jpg", "PNG"),
-    ("photo.jpeg", "WEBP"),
-    ("photo.png", "JPEG"),
-    ("photo.webp", "PNG")
-])
+@pytest.mark.parametrize(
+    "filename, fmt",
+    [("photo.jpg", "PNG"), ("photo.jpeg", "WEBP"), ("photo.png", "JPEG"), ("photo.webp", "PNG")],
+)
 def test_photo_format_does_not_match_name(filename, fmt):
     photo = [make_photo(filename, fmt)]
 
@@ -95,10 +89,7 @@ def test_photo_format_does_not_match_name(filename, fmt):
 
 
 def test_photo_too_large(monkeypatch):
-    monkeypatch.setattr(
-        "app.validators.photos.MAX_ALLOWED_PHOTO_SIZE",
-        100
-    )
+    monkeypatch.setattr("app.validators.photos.MAX_ALLOWED_PHOTO_SIZE", 100)
 
     photo = make_photo()
 
@@ -114,10 +105,7 @@ def test_photo_too_large(monkeypatch):
 
 
 def test_corrupted_photo():
-    photo = FileStorage(
-        stream=BytesIO(b"This is not a valid image."),
-        filename="photo.jpg"
-    )
+    photo = FileStorage(stream=BytesIO(b"This is not a valid image."), filename="photo.jpg")
 
     errors = validate_cafe_photos([photo])
 
@@ -125,10 +113,7 @@ def test_corrupted_photo():
 
 
 def test_empty_photo_file():
-    photo = FileStorage(
-        stream=BytesIO(b""),
-        filename="photo.jpg"
-    )
+    photo = FileStorage(stream=BytesIO(b""), filename="photo.jpg")
 
     errors = validate_cafe_photos([photo])
 

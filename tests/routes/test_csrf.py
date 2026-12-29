@@ -11,10 +11,7 @@ def test_post_without_csrf_token_returns_400(tmp_path):
 
     client = app.test_client()
 
-    response = client.post(
-        "/api/cafe-suggestions",
-        data={}
-    )
+    response = client.post("/api/cafe-suggestions", data={})
 
     assert response.status_code == 400
 
