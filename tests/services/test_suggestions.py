@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 from flask import current_app
-from sqlalchemy import select, func
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from app.enums import CafeStatus
@@ -17,9 +17,9 @@ from app.models import (
 )
 from app.services import suggestions
 from app.services.suggestions import (
-    create_cafe_suggestion,
-    check_for_duplicated_cafe,
     DuplicateCafeError,
+    check_for_duplicated_cafe,
+    create_cafe_suggestion,
 )
 from app.validators.suggestions import validate_suggestion_data
 from tests.helpers import make_photo

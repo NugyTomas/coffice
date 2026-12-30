@@ -7,8 +7,7 @@ from app.routes.geoapify import (
     GEOCODING_UNAVAILABLE_ERROR,
     PLACE_ID_REQUIRED_ERROR,
 )
-from tests.helpers import capturing_fake_get, FakeResponse
-
+from tests.helpers import capturing_fake_get
 
 # =================== AUTOCOMPLETE ===================
 

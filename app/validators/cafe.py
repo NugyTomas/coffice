@@ -1,10 +1,9 @@
 import re
 
-from email_validator import validate_email, EmailNotValidError
+from email_validator import EmailNotValidError, validate_email
 from flask import current_app
 
 from app.enums import CafePrice, CoffeeQuality
-
 from app.validators.common import check_optional_value, validate_choice
 
 # =========================================

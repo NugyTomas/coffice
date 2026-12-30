@@ -12,7 +12,7 @@ from app.models import (
     OpeningHours,
     Review,
 )
-from app.services.photos import save_cafe_photo, delete_photo_files
+from app.services.photos import delete_photo_files, save_cafe_photo
 
 
 class DuplicateCafeError(Exception):

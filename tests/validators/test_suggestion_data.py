@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from app.validators.suggestions import validate_suggestion_data, parse_suggestion_data
+from app.validators.suggestions import parse_suggestion_data, validate_suggestion_data
 
 
 @pytest.mark.parametrize(

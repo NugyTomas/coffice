@@ -4,13 +4,13 @@ import pytest
 from werkzeug.datastructures import FileStorage
 
 from app.validators.photos import (
-    validate_cafe_photos,
-    PHOTO_LIST_ERROR,
-    PHOTO_COUNT_ERROR,
-    PHOTO_TYPE_ERROR,
-    PHOTO_EXTENSION_MISMATCH_ERROR,
     INVALID_PHOTO_ERROR,
+    PHOTO_COUNT_ERROR,
+    PHOTO_EXTENSION_MISMATCH_ERROR,
+    PHOTO_LIST_ERROR,
     PHOTO_SIZE_ERROR,
+    PHOTO_TYPE_ERROR,
+    validate_cafe_photos,
 )
 from tests.helpers import make_photo
 

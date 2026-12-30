@@ -2,8 +2,8 @@ import json
 
 from flask import request
 
+from app.errors import REQUEST_TOO_LARGE_ERROR, SOMETHING_WENT_WRONG_ERROR
 from app.routes import suggestions
-from app.errors import SOMETHING_WENT_WRONG_ERROR, REQUEST_TOO_LARGE_ERROR
 
 
 def test_get_nonexistent_url_returns_404_for_api(app, client):

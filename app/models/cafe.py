@@ -1,25 +1,25 @@
-from datetime import time, datetime
+from datetime import datetime, time
 from typing import TYPE_CHECKING
 
-from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import Integer, String, Time, Float, ForeignKey, Boolean, DateTime
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, Time
 from sqlalchemy import Enum as SQLAlchemyEnum
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.enums import (
-    CafePrice,
-    CoffeeQuality,
-    WifiQuality,
-    PowerOutlets,
-    NoiseLevel,
-    Seating,
     AirConditioning,
-    TypicalOccupancy,
-    FoodOptions,
-    VegetarianOptions,
-    CardPayment,
-    OpeningDayStatus,
-    WeekDay,
+    CafePrice,
     CafeStatus,
+    CardPayment,
+    CoffeeQuality,
+    FoodOptions,
+    NoiseLevel,
+    OpeningDayStatus,
+    PowerOutlets,
+    Seating,
+    TypicalOccupancy,
+    VegetarianOptions,
+    WeekDay,
+    WifiQuality,
 )
 from app.extensions import db
 
@@ -51,19 +51,19 @@ class Cafe(db.Model):
     submitted_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, nullable=False)
 
-    opening_hours: Mapped[list["OpeningHours"]] = relationship(
+    opening_hours: Mapped[list[OpeningHours]] = relationship(
         back_populates="cafe", cascade="all, delete-orphan"
     )
-    photos: Mapped[list["CafePhoto"]] = relationship(
+    photos: Mapped[list[CafePhoto]] = relationship(
         back_populates="cafe", cascade="all, delete-orphan"
     )
-    features: Mapped["CafeFeature"] = relationship(
+    features: Mapped[CafeFeature] = relationship(
         back_populates="cafe", uselist=False, cascade="all, delete-orphan"
     )
-    reviews: Mapped[list["Review"]] = relationship(
+    reviews: Mapped[list[Review]] = relationship(
         back_populates="cafe", cascade="all, delete-orphan"
     )
-    user: Mapped["User"] = relationship(back_populates="submitted_cafes")
+    user: Mapped[User] = relationship(back_populates="submitted_cafes")
 
 
 class CafeFeature(db.Model):
@@ -81,7 +81,7 @@ class CafeFeature(db.Model):
     vegetarian_options: Mapped[VegetarianOptions] = mapped_column(SQLAlchemyEnum(VegetarianOptions))
     card_payment: Mapped[CardPayment] = mapped_column(SQLAlchemyEnum(CardPayment))
 
-    cafe: Mapped["Cafe"] = relationship(back_populates="features")
+    cafe: Mapped[Cafe] = relationship(back_populates="features")
 
 
 class OpeningHours(db.Model):
@@ -94,7 +94,7 @@ class OpeningHours(db.Model):
     open_time: Mapped[time | None] = mapped_column(Time)
     close_time: Mapped[time | None] = mapped_column(Time)
 
-    cafe: Mapped["Cafe"] = relationship(back_populates="opening_hours")
+    cafe: Mapped[Cafe] = relationship(back_populates="opening_hours")
 
 
 class CafePhoto(db.Model):
@@ -105,4 +105,4 @@ class CafePhoto(db.Model):
     image_url: Mapped[str] = mapped_column(String(2048))
     is_main: Mapped[bool] = mapped_column(Boolean, default=False)
 
-    cafe: Mapped["Cafe"] = relationship(back_populates="photos")
+    cafe: Mapped[Cafe] = relationship(back_populates="photos")

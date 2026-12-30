@@ -1,7 +1,7 @@
-from datetime import datetime
 import re
+from datetime import datetime
 
-from app.enums import WeekDay, OpeningDayStatus
+from app.enums import OpeningDayStatus, WeekDay
 
 # =========================================
 # CONSTANTS

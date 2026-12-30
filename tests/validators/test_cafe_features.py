@@ -3,17 +3,16 @@ import copy
 import pytest
 
 from app.enums import (
-    WifiQuality,
-    PowerOutlets,
-    NoiseLevel,
-    Seating,
     AirConditioning,
-    TypicalOccupancy,
-    FoodOptions,
-    VegetarianOptions,
     CardPayment,
+    FoodOptions,
+    NoiseLevel,
+    PowerOutlets,
+    Seating,
+    TypicalOccupancy,
+    VegetarianOptions,
+    WifiQuality,
 )
-
 from app.validators.features import validate_cafe_features_data
 from tests.validators.helpers import assert_valid_field
 

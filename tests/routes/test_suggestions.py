@@ -1,7 +1,7 @@
 import copy
-from io import BytesIO
 import json
 from datetime import datetime
+from io import BytesIO
 from pathlib import Path
 
 import pytest
@@ -10,9 +10,9 @@ from sqlalchemy.exc import IntegrityError
 
 from app.enums import CafeStatus
 from app.models import Cafe, User
-from app.services import suggestions
 from app.routes.auth import LOGIN_REQUIRED_MESSAGE
 from app.routes.suggestions import DUPLICATE_CAFE_ERROR
+from app.services import suggestions
 from app.validators.photos import INVALID_PHOTO_ERROR
 from tests.helpers import make_photo
 

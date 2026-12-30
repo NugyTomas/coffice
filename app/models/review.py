@@ -1,8 +1,8 @@
 from datetime import datetime
 from typing import TYPE_CHECKING
 
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import Integer, String, ForeignKey, DateTime, UniqueConstraint, CheckConstraint
 
 from app.extensions import db
 
@@ -21,8 +21,8 @@ class Review(db.Model):
     text: Mapped[str | None] = mapped_column(String(2048))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
 
-    cafe: Mapped["Cafe"] = relationship(back_populates="reviews")
-    user: Mapped["User"] = relationship(back_populates="reviews")
+    cafe: Mapped[Cafe] = relationship(back_populates="reviews")
+    user: Mapped[User] = relationship(back_populates="reviews")
 
     __table_args__ = (
         UniqueConstraint("submitted_by_id", "cafe_id", name="unique_user_cafe_review"),

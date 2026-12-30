@@ -1,4 +1,4 @@
-from app.models.user import load_user, User
+from app.models.user import User, load_user
 
 
 def test_password_changes_after_hashing():

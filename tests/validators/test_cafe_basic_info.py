@@ -2,15 +2,15 @@ import copy
 
 import pytest
 
-from app.enums import CoffeeQuality, CafePrice
+from app.enums import CafePrice, CoffeeQuality
 from app.validators.cafe import validate_cafe_basic_info_data
 from tests.validators.helpers import (
-    assert_valid_field,
-    assert_invalid_field,
-    assert_optional_field_omitted,
     INVALID_DATA_TYPES,
     INVALID_VALUES_FOR_REQUIRED_FIELDS,
     OPTIONAL_EMPTY_VALUES,
+    assert_invalid_field,
+    assert_optional_field_omitted,
+    assert_valid_field,
 )
 
 INVALID_CHOICE_VALUES = ["invalid", "UNKNOWN", *INVALID_VALUES_FOR_REQUIRED_FIELDS]

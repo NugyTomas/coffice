@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from werkzeug.datastructures import FileStorage
 
-from app.services.photos import save_cafe_photo, delete_photo_files
+from app.services.photos import delete_photo_files, save_cafe_photo
 from tests.helpers import make_photo
 
 
@@ -64,9 +64,8 @@ def test_save_cafe_photo_cleans_partial_file_on_error(app, monkeypatch):
 
     monkeypatch.setattr(FileStorage, "save", fail_save)
 
-    with app.app_context():
-        with pytest.raises(OSError, match="simulated save failure"):
-            save_cafe_photo(photo, ".jpg")
+    with app.app_context(), pytest.raises(OSError, match="simulated save failure"):
+        save_cafe_photo(photo, ".jpg")
 
     upload_folder = Path(app.config["UPLOAD_FOLDER"])
     assert list(upload_folder.iterdir()) == []
