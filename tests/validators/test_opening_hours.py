@@ -131,7 +131,7 @@ def test_invalid_time_data_type(valid_suggestion, field, raw):
     data = copy.deepcopy(valid_suggestion["cafe_opening_hours"])
     data["monday"]["intervals"][0][field] = raw
 
-    errors, cleaned = validate_cafe_opening_hours_data(data)
+    errors, _cleaned = validate_cafe_opening_hours_data(data)
 
     assert "opening_hours_monday_intervals" in errors
 
@@ -171,7 +171,7 @@ def test_more_than_two_intervals(valid_suggestion):
         {"open": "15:00", "close": "20:00"},
     ]
 
-    errors, cleaned = validate_cafe_opening_hours_data(data)
+    errors, _cleaned = validate_cafe_opening_hours_data(data)
 
     assert "opening_hours_monday_intervals" in errors
 

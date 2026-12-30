@@ -63,7 +63,8 @@ def validate_cafe_opening_hours_data(cafe_opening_hours_data):
         cafe_day_intervals = day_data.get("intervals")
         if cafe_day_intervals is None:
             errors[f"opening_hours_{day_name}_intervals"] = (
-                f"Opening hours intervals for {day_name.capitalize()} are required (use an empty list [] if closed)."
+                f"Opening hours intervals for {day_name.capitalize()} are "
+                "required (use an empty list [] if closed)."
             )
             continue
 
@@ -75,7 +76,8 @@ def validate_cafe_opening_hours_data(cafe_opening_hours_data):
 
         if cafe_day_status is not OpeningDayStatus.OPEN and cafe_day_intervals:
             errors[f"opening_hours_{day_name}_intervals"] = (
-                f"Opening hours intervals for {day_name.capitalize()} must be empty when the café is not open."
+                f"Opening hours intervals for {day_name.capitalize()} "
+                "must be empty when the café is not open."
             )
             continue
 
@@ -86,7 +88,8 @@ def validate_cafe_opening_hours_data(cafe_opening_hours_data):
 
         if not cafe_day_intervals:
             errors[f"opening_hours_{day_name}_intervals"] = (
-                f"Opening hours intervals for {day_name.capitalize()} are required when the café is open."
+                f"Opening hours intervals for {day_name.capitalize()} "
+                "are required when the café is open."
             )
             continue
 
@@ -107,7 +110,8 @@ def validate_cafe_opening_hours_data(cafe_opening_hours_data):
 
             if set(interval.keys()) != {"open", "close"}:
                 errors[f"opening_hours_{day_name}_intervals"] = (
-                    f"Opening hours interval for {day_name.capitalize()} must contain only 'open' and 'close'."
+                    f"Opening hours interval for {day_name.capitalize()} "
+                    "must contain only 'open' and 'close'."
                 )
                 continue
 

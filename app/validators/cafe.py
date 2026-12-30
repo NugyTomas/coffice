@@ -193,7 +193,8 @@ def validate_cafe_basic_info_data(cafe_basic_info_data):
 
             elif not INSTAGRAM_PATTERN.fullmatch(cafe_instagram):
                 errors["instagram"] = (
-                    "Instagram username can contain only letters, numbers, dots and underscores. A dot cannot be first, last or doubled."
+                    "Instagram username can contain only letters, numbers, dots and underscores. "
+                    "A dot cannot be first, last or doubled."
                 )
 
             else:
