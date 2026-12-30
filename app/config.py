@@ -1,6 +1,7 @@
 import os
-from dotenv import load_dotenv
 from pathlib import Path
+
+from dotenv import load_dotenv
 
 load_dotenv()
 
@@ -8,10 +9,7 @@ BASE_DIR = Path(__file__).resolve().parent
 
 
 class Config:
-    SQLALCHEMY_DATABASE_URI = os.environ.get(
-        "DATABASE_URL",
-        "sqlite:///coffice.db"
-    )
+    SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL", "sqlite:///coffice.db")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     GEOAPIFY_API_KEY = os.environ.get("GEOAPIFY_API_KEY")

@@ -56,11 +56,13 @@ def validate_cafe_photos(cafe_photos):
                 if actual_format != expected_format:
                     errors.setdefault(error_key, []).append(PHOTO_EXTENSION_MISMATCH_ERROR)
 
-            except (UnidentifiedImageError,
-                    OSError,
-                    Image.DecompressionBombError,
-                    SyntaxError,
-                    ValueError,):
+            except (
+                UnidentifiedImageError,
+                OSError,
+                Image.DecompressionBombError,
+                SyntaxError,
+                ValueError,
+            ):
                 errors.setdefault(error_key, []).append(INVALID_PHOTO_ERROR)
 
             finally:

@@ -93,7 +93,8 @@ def test_non_existent_email_does_not_login_and_shows_error_message(
 
 
 @pytest.mark.parametrize(
-    "email, password, error_message", [
+    "email, password, error_message",
+    [
         pytest.param(
             "tester@example.com",
             "",
@@ -149,7 +150,8 @@ def test_valid_login_redirects_to_safe_next(client, user_with_password):
 
 
 @pytest.mark.parametrize(
-    "next_url", [
+    "next_url",
+    [
         pytest.param("https://evil.com", id="absolute_url"),
         pytest.param("//evil.com", id="protocol_relative"),
         pytest.param("/\\evil.com", id="backslash"),
@@ -213,6 +215,7 @@ def test_logged_in_user_sees_his_name_and_logout_in_navbar(logged_in_client, use
     assert f'<span class="navbar-text">{user.username}</span>' in response.text
     assert "Log out" in response.text
     assert 'href="/login"' not in response.text
+
 
 def test_logged_out_user_post_on_logout_is_redirected_to_login(client):
     response = client.post("/logout")

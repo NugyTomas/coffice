@@ -1,12 +1,12 @@
 from urllib.parse import urlsplit
 
 from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
-from flask_login import current_user, login_user, login_required, logout_user
+from flask_login import current_user, login_required, login_user, logout_user
 from sqlalchemy import select
 
 from app.errors import wants_json
 from app.extensions import db, login_manager
-from app.forms.auth import RegistrationForm, LoginForm
+from app.forms.auth import LoginForm, RegistrationForm
 from app.models.user import User
 from app.services.auth import DuplicateUserError, register_user
 
@@ -45,12 +45,7 @@ def register():
 
 
 def is_safe_redirect_url(target):
-    if (
-            not target
-            or not target.startswith("/")
-            or target.startswith("//")
-            or "\\" in target
-    ):
+    if not target or not target.startswith("/") or target.startswith("//") or "\\" in target:
         return False
 
     parsed = urlsplit(target)
@@ -93,10 +88,12 @@ def logout():
 @login_manager.unauthorized_handler
 def unauthorized():
     if wants_json():
-        return jsonify({
-            "success": False,
-            "errors": {"auth": LOGIN_REQUIRED_MESSAGE},
-        }), 401
+        return jsonify(
+            {
+                "success": False,
+                "errors": {"auth": LOGIN_REQUIRED_MESSAGE},
+            }
+        ), 401
 
     flash(LOGIN_REQUIRED_MESSAGE, "info")
 

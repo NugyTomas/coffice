@@ -7,10 +7,10 @@ from app.routes.geoapify import (
     GEOCODING_UNAVAILABLE_ERROR,
     PLACE_ID_REQUIRED_ERROR,
 )
-from tests.helpers import capturing_fake_get, FakeResponse
-
+from tests.helpers import capturing_fake_get
 
 # =================== AUTOCOMPLETE ===================
+
 
 def test_missing_api_key_returns_500(app, logged_in_client):
     app.config["GEOAPIFY_API_KEY"] = None
@@ -112,7 +112,8 @@ def test_geoapify_error_status_is_forwarded(app, logged_in_client, monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "url", [
+    "url",
+    [
         pytest.param("/api/geoapify/autocomplete?text=coffee", id="autocomplete"),
         pytest.param("/api/geoapify/place-details?id=test-place", id="place_details"),
     ],

@@ -32,16 +32,19 @@ def valid_registration_data():
         "username": "test123",
         "email": " TEST@exaMPLE.COM ",
         "password": "test_password",
-        "confirm_password": "test_password"
+        "confirm_password": "test_password",
     }
 
 
-@pytest.mark.parametrize("expected_element", [
-    'name="username"',
-    'name="email"',
-    'name="password"',
-    'name="confirm_password"',
-])
+@pytest.mark.parametrize(
+    "expected_element",
+    [
+        'name="username"',
+        'name="email"',
+        'name="password"',
+        'name="confirm_password"',
+    ],
+)
 def test_register_page_contains_form_fields(client, expected_element):
     response = client.get("/register")
 
@@ -86,10 +89,16 @@ def test_after_valid_registration_user_is_logged(client, db_session):
         ({**valid_registration_data(), "email": ""}, EMAIL_REQUIRED_MESSAGE),
         ({**valid_registration_data(), "email": "not_an_email"}, EMAIL_VALID_MESSAGE),
         ({**valid_registration_data(), "email": EMAIL_TOO_LONG}, EMAIL_LENGTH_MESSAGE),
-        ({**valid_registration_data(), "password": "", "confirm_password": ""}, PASSWORD_REQUIRED_MESSAGE),
+        (
+            {**valid_registration_data(), "password": "", "confirm_password": ""},
+            PASSWORD_REQUIRED_MESSAGE,
+        ),
         ({**valid_registration_data(), "password": PASSWORD_TOO_SHORT}, PASSWORD_LENGTH_MESSAGE),
         ({**valid_registration_data(), "password": PASSWORD_TOO_LONG}, PASSWORD_LENGTH_MESSAGE),
-        ({**valid_registration_data(), "confirm_password": "not_matching"}, CONFIRM_PASSWORD_MESSAGE),
+        (
+            {**valid_registration_data(), "confirm_password": "not_matching"},
+            CONFIRM_PASSWORD_MESSAGE,
+        ),
     ],
     ids=[
         "empty_username",
@@ -118,7 +127,7 @@ def test_duplicate_username_case_insensitive_is_not_registered(client, db_sessio
         "username": "tESter",
         "email": "TEST@exaMPLE123.COM",
         "password": "test_password",
-        "confirm_password": "test_password"
+        "confirm_password": "test_password",
     }
     response = client.post("/register", data=user_with_duplicated_username_with_diff_letter_case)
 
@@ -132,7 +141,7 @@ def test_duplicate_email_case_insensitive_is_not_registered(client, db_session):
         "username": "tester123",
         "email": "TeSTEr@exaMPLe.COM",
         "password": "test_password",
-        "confirm_password": "test_password"
+        "confirm_password": "test_password",
     }
     response = client.post("/register", data=user_with_duplicated_email_with_diff_letter_case)
 
@@ -159,7 +168,9 @@ def test_valid_registration_redirects_and_shows_welcome_flash_message(client, db
     assert f"Welcome to Coffice, {new_user.username}!" in response.text
 
 
-def test_duplicate_user_error_on_register_shows_flash_and_does_not_login(client, db_session, monkeypatch):
+def test_duplicate_user_error_on_register_shows_flash_and_does_not_login(
+    client, db_session, monkeypatch
+):
     def raise_duplicate_user_error(*args, **kwargs):
         raise DuplicateUserError()
 

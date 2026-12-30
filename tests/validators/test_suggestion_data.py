@@ -3,13 +3,16 @@ import json
 
 import pytest
 
-from app.validators.suggestions import validate_suggestion_data, parse_suggestion_data
+from app.validators.suggestions import parse_suggestion_data, validate_suggestion_data
 
 
-@pytest.mark.parametrize("raw, expected", [
-    ('{"cafe": {}}', {"cafe": {}}),
-    ('{"cafe": {}, "cafe_review": {"rating": 5}}', {"cafe": {}, "cafe_review": {"rating": 5}}),
-])
+@pytest.mark.parametrize(
+    "raw, expected",
+    [
+        ('{"cafe": {}}', {"cafe": {}}),
+        ('{"cafe": {}, "cafe_review": {"rating": 5}}', {"cafe": {}, "cafe_review": {"rating": 5}}),
+    ],
+)
 def test_valid_parse_suggestion_data_validation(raw, expected):
     errors, cafe_suggestion = parse_suggestion_data(raw)
 
@@ -17,13 +20,16 @@ def test_valid_parse_suggestion_data_validation(raw, expected):
     assert cafe_suggestion == expected
 
 
-@pytest.mark.parametrize("raw", [
-    "",
-    "[]",
-    "null",
-    None,
-    "{invalid}",
-])
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "",
+        "[]",
+        "null",
+        None,
+        "{invalid}",
+    ],
+)
 def test_invalid_parse_suggestion_data_validation(raw):
     errors, cafe_suggestion = parse_suggestion_data(raw)
 

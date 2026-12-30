@@ -1,7 +1,7 @@
 from flask import current_app, jsonify, request
 from werkzeug.exceptions import HTTPException, InternalServerError
 
-SOMETHING_WENT_WRONG_ERROR = 'Something went wrong.'
+SOMETHING_WENT_WRONG_ERROR = "Something went wrong."
 REQUEST_TOO_LARGE_ERROR = "The upload is too large. Please use smaller photos."
 
 FRIENDLY_MESSAGES = {
@@ -29,7 +29,4 @@ def register_error_handlers(app):
 
         if not wants_json():
             return InternalServerError()
-        return jsonify({
-            "success": False,
-            "errors": {"server": SOMETHING_WENT_WRONG_ERROR}
-        }), 500
+        return jsonify({"success": False, "errors": {"server": SOMETHING_WENT_WRONG_ERROR}}), 500

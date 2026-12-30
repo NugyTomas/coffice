@@ -1,8 +1,8 @@
-from flask import Flask
 import pytest
+from flask import Flask
 
 from app import create_app
-from app.config import get_config, ProductionConfig, DevelopmentConfig
+from app.config import DevelopmentConfig, ProductionConfig, get_config
 
 
 def test_production_requires_secret_key(monkeypatch):

@@ -42,7 +42,6 @@ def valid_suggestion():
             "price_level": "medium",
             "coffee_quality": "medium",
         },
-
         "cafe_features": {
             "wifi_quality": "unavailable",
             "power_outlets": "everywhere",
@@ -54,7 +53,6 @@ def valid_suggestion():
             "food_options": "unavailable",
             "vegetarian_options": "unavailable",
         },
-
         "cafe_opening_hours": {
             "sunday": {"status": "closed", "intervals": []},
             "monday": {
@@ -82,7 +80,6 @@ def valid_suggestion():
                 "intervals": [{"open": "08:00", "close": "19:00"}],
             },
         },
-
         "cafe_review": {
             "rating": "5",
             "text": "Super!",

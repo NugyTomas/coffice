@@ -1,10 +1,9 @@
 import re
 
-from email_validator import validate_email, EmailNotValidError
+from email_validator import EmailNotValidError, validate_email
 from flask import current_app
 
 from app.enums import CafePrice, CoffeeQuality
-
 from app.validators.common import check_optional_value, validate_choice
 
 # =========================================
@@ -36,10 +35,14 @@ def validate_text_field(field_name, data, min_length, max_length, require_letter
             errors[field_name] = f"{field_name.capitalize()} cannot be empty."
 
         elif len(text) < min_length:
-            errors[field_name] = f"{field_name.capitalize()} must contain at least {min_length} characters."
+            errors[field_name] = (
+                f"{field_name.capitalize()} must contain at least {min_length} characters."
+            )
 
         elif len(text) > max_length:
-            errors[field_name] = f"{field_name.capitalize()} must contain at most {max_length} characters."
+            errors[field_name] = (
+                f"{field_name.capitalize()} must contain at most {max_length} characters."
+            )
 
         elif require_letter and not re.search(r"[^\W\d_]", text):
             errors[field_name] = f"{field_name.capitalize()} must contain at least one letter."
@@ -84,10 +87,9 @@ def validate_cafe_basic_info_data(cafe_basic_info_data):
         return errors, None
 
     # =================== EXTERNAL_PLACE_ID ======================
-    external_place_id_errors, cafe_external_id = check_optional_value("external_place_id",
-                                                                      cafe_basic_info_data,
-                                                                      "External ID",
-                                                                      255)
+    external_place_id_errors, cafe_external_id = check_optional_value(
+        "external_place_id", cafe_basic_info_data, "External ID", 255
+    )
     errors |= external_place_id_errors
 
     if not external_place_id_errors and cafe_external_id is not None:
@@ -97,15 +99,13 @@ def validate_cafe_basic_info_data(cafe_basic_info_data):
     required_text_fields = [
         ("name", 2, 50, False),
         ("address", 3, 100, True),
-        ("city", 2, 50, True)
+        ("city", 2, 50, True),
     ]
 
     for field, min_length, max_length, require_letter in required_text_fields:
-        text_field_errors, value = validate_text_field(field,
-                                                       cafe_basic_info_data,
-                                                       min_length,
-                                                       max_length,
-                                                       require_letter=require_letter)
+        text_field_errors, value = validate_text_field(
+            field, cafe_basic_info_data, min_length, max_length, require_letter=require_letter
+        )
 
         errors |= text_field_errors
 
@@ -134,12 +134,16 @@ def validate_cafe_basic_info_data(cafe_basic_info_data):
             cleaned["postal_code"] = cafe_postal_code
 
     # =================== PHONE ======================
-    phone_errors, cafe_phone_number = check_optional_value("phone", cafe_basic_info_data, "Phone number")
+    phone_errors, cafe_phone_number = check_optional_value(
+        "phone", cafe_basic_info_data, "Phone number"
+    )
     errors |= phone_errors
 
     if not phone_errors and cafe_phone_number is not None:
         if not PHONE_PATTERN.fullmatch(cafe_phone_number):
-            errors["phone"] = "Phone number must be in format 'XXX XXX XXX'. We will add +420 for you."
+            errors["phone"] = (
+                "Phone number must be in format 'XXX XXX XXX'. We will add +420 for you."
+            )
 
         else:
             cleaned["phone"] = "+420 " + cafe_phone_number
@@ -150,8 +154,9 @@ def validate_cafe_basic_info_data(cafe_basic_info_data):
 
     if not email_errors and cafe_email is not None:
         try:
-            email_validator = validate_email(cafe_email, check_deliverability=current_app.config[
-                "CHECK_EMAIL_DELIVERABILITY"])
+            email_validator = validate_email(
+                cafe_email, check_deliverability=current_app.config["CHECK_EMAIL_DELIVERABILITY"]
+            )
             cleaned["email"] = email_validator.normalized
 
         except EmailNotValidError:
@@ -174,7 +179,9 @@ def validate_cafe_basic_info_data(cafe_basic_info_data):
             cleaned["website"] = cafe_website
 
     # =================== INSTAGRAM ======================
-    instagram_errors, cafe_instagram = check_optional_value("instagram", cafe_basic_info_data, "Instagram username")
+    instagram_errors, cafe_instagram = check_optional_value(
+        "instagram", cafe_basic_info_data, "Instagram username"
+    )
     errors |= instagram_errors
 
     if not instagram_errors and cafe_instagram is not None:
@@ -185,8 +192,10 @@ def validate_cafe_basic_info_data(cafe_basic_info_data):
                 errors["instagram"] = "Instagram username must contain at most 30 characters."
 
             elif not INSTAGRAM_PATTERN.fullmatch(cafe_instagram):
-                errors[
-                    "instagram"] = "Instagram username can contain only letters, numbers, dots and underscores. A dot cannot be first, last or doubled."
+                errors["instagram"] = (
+                    "Instagram username can contain only letters, numbers, dots and underscores. "
+                    "A dot cannot be first, last or doubled."
+                )
 
             else:
                 cleaned["instagram"] = "@" + cafe_instagram
@@ -197,7 +206,7 @@ def validate_cafe_basic_info_data(cafe_basic_info_data):
         ("coffee_quality", "coffee quality", CoffeeQuality),
     ]
 
-    for (name, label, enum) in option_fields:
+    for name, label, enum in option_fields:
         choice_errors, value = validate_choice(name, cafe_basic_info_data, label, enum)
         errors |= choice_errors
 

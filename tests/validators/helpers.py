@@ -1,24 +1,10 @@
 import copy
 
-INVALID_DATA_TYPES = [
-    {},
-    [],
-    True,
-    123456789
-]
+INVALID_DATA_TYPES = [{}, [], True, 123456789]
 
-INVALID_VALUES_FOR_REQUIRED_FIELDS = [
-    "",
-    "  ",
-    None,
-    *INVALID_DATA_TYPES
-]
+INVALID_VALUES_FOR_REQUIRED_FIELDS = ["", "  ", None, *INVALID_DATA_TYPES]
 
-OPTIONAL_EMPTY_VALUES = [
-    "",
-    "  ",
-    None
-]
+OPTIONAL_EMPTY_VALUES = ["", "  ", None]
 
 
 def assert_valid_field(validator, base, field, raw, expected):

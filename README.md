@@ -31,7 +31,7 @@ Python, Flask, Flask-Login, Flask-WTF, SQLAlchemy (SQLite), JavaScript, Bootstra
 
 2. Create a virtual environment:
 
-   `python -m venv venv`
+   `python -m venv .venv`
 
    Activate the virtual environment.
 
@@ -88,3 +88,15 @@ Run the test suite:
 `pytest`
 
 The test suite creates its database schema using `db.create_all()` in the pytest application fixture, independently of the database migrations used by the application.
+
+## Code quality
+
+The project uses [Ruff](https://docs.astral.sh/ruff/) for linting and formatting. CI checks both on every pull request.
+
+Check the code for problems:
+
+`ruff check .`
+
+Format the code:
+
+`ruff format .`
