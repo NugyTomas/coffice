@@ -74,7 +74,7 @@ def test_registration_cannot_set_is_admin(client, db_session):
     assert response.status_code == 302
 
     new_user = db_session.scalar(select(User).where(User.username == "test123"))
-    assert new_user.is_admin == False
+    assert not new_user.is_admin
 
 
 def test_after_valid_registration_user_is_logged(client, db_session):
