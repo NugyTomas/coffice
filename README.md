@@ -100,5 +100,3 @@ Check the code for problems:
 Format the code:
 
 `ruff format .`
-
-„Guarded by CI“ se neříká, běžn
