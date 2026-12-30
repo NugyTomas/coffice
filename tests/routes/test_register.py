@@ -68,6 +68,15 @@ def test_valid_registration(client, db_session):
     assert new_user.email == "test@example.com"
 
 
+def test_registration_cannot_set_is_admin(client, db_session):
+    response = client.post("/register", data={**valid_registration_data(), "is_admin": "true"})
+
+    assert response.status_code == 302
+
+    new_user = db_session.scalar(select(User).where(User.username == "test123"))
+    assert new_user.is_admin == False
+
+
 def test_after_valid_registration_user_is_logged(client, db_session):
     response = client.post("/register", data=valid_registration_data())
 
