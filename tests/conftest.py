@@ -111,3 +111,25 @@ def logged_in_client(client, user):
         sess["_user_id"] = str(user.id)
 
     return client
+
+
+@pytest.fixture
+def admin(db_session):
+    admin = User(
+        username="admin",
+        email="admin@example.com",
+        password_hash="y",
+        is_admin=True,
+    )
+    db_session.add(admin)
+    db_session.commit()
+
+    return admin
+
+
+@pytest.fixture
+def admin_client(client, admin):
+    with client.session_transaction() as sess:
+        sess["_user_id"] = str(admin.id)
+
+    return client
