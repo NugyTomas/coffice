@@ -29,6 +29,9 @@
             <a href="{{ url_for('main.suggest_cafe') }}" class="nav-link nav-add-cafe">+ Add cafe</a>
             {% if current_user.is_authenticated %}
                 <div class="user-menu">
+                    {% if current_user.is_admin %}
+                        <a href="{{ url_for('admin.cafes') }}" class="nav-link">Admin</a>
+                    {% endif %}
                     <span class="navbar-text">{{ current_user.username }}</span>
                     <form method="post" action="{{ url_for('auth.logout') }}">
                         <input name="csrf_token" value="{{ csrf_token() }}" type="hidden"/>
