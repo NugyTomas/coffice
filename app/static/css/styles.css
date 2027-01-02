@@ -727,3 +727,23 @@ h1 {
     display: none;
 }
 
+/* =========================================
+   ADMIN
+========================================= */
+.admin-section {
+    margin-bottom: 1.5rem;
+    padding: 1.5rem;
+    background-color: var(--light-beige);
+    border-radius: var(--radius-large);
+}
+
+.admin-section h2 {
+    color: var(--dark-brown);
+    font-size: 1.5rem;
+}
+
+.admin-table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--brown);
+    margin-bottom: 0;
+}

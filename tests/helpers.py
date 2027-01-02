@@ -28,7 +28,7 @@ def make_cafe(
         price_level=CafePrice.UNKNOWN,
         status=status,
         submitted_by_id=user.id,
-        created_at=created_at or datetime.now(),
+        created_at=created_at,
     )
     db_session.add(cafe)
     db_session.commit()

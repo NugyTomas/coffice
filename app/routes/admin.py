@@ -1,6 +1,9 @@
 from flask import Blueprint, abort, render_template
 from flask_login import current_user, login_required
 
+from app.services.cafes import get_cafes_by_status
+from app.enums import CafeStatus
+
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 
 
@@ -13,4 +16,8 @@ def require_admin():
 
 @admin_bp.route("/cafes")
 def cafes():
-    return render_template("admin/cafes.html")
+    return render_template(
+        "admin/cafes.html",
+        pending_cafes=get_cafes_by_status(CafeStatus.PENDING),
+        approved_cafes=get_cafes_by_status(CafeStatus.APPROVED),
+    )

@@ -1,9 +1,22 @@
 {% extends "base.html" %}
+{% from "macros/admin.html" import cafe_table %}
 
 {% block title %}
 Café administration | Coffice
 {% endblock %}
 
 {% block content %}
-<h1>Café administration</h1>
+<div class="container py-4">
+    <h1 class="mb-4">Café administration</h1>
+
+    <section class="admin-section">
+        <h2>Waiting for approval</h2>
+        {{ cafe_table(pending_cafes, "No cafés are waiting for approval.") }}
+    </section>
+
+    <section class="admin-section">
+        <h2>Approved</h2>
+        {{ cafe_table(approved_cafes, "No approved cafés yet.") }}
+    </section>
+</div>
 {% endblock %}

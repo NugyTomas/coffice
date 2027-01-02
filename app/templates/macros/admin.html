@@ -1,0 +1,28 @@
+{% macro cafe_table(cafes, empty_message) %}
+{% if cafes %}
+<div class="table-responsive">
+    <table class="table admin-table">
+        <thead>
+        <tr>
+            <th scope="col">Name</th>
+            <th scope="col">City</th>
+            <th scope="col">Suggested by</th>
+            <th scope="col">Date</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for cafe in cafes %}
+        <tr>
+            <td>{{ cafe.name }}</td>
+            <td>{{ cafe.city }}</td>
+            <td>{{ cafe.user.username }}</td>
+            <td>{{ cafe.created_at.strftime("%d %b %Y") }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="mb-0">{{ empty_message }}</p>
+{% endif %}
+{% endmacro %}
