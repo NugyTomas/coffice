@@ -1,7 +1,39 @@
+from datetime import datetime
 from io import BytesIO
 
 from PIL import Image
 from werkzeug.datastructures import FileStorage
+
+from app.enums import CafePrice, CafeStatus, CoffeeQuality
+from app.models import Cafe
+
+
+def make_cafe(
+    db_session,
+    user,
+    external_place_id,
+    status=CafeStatus.APPROVED,
+    name="Test",
+    created_at=None,
+):
+    cafe = Cafe(
+        external_place_id=external_place_id,
+        name=name,
+        address="Testovaci 1",
+        city="Brno",
+        postal_code="602 00",
+        latitude=49.2,
+        longitude=16.6,
+        coffee_quality=CoffeeQuality.UNKNOWN,
+        price_level=CafePrice.UNKNOWN,
+        status=status,
+        submitted_by_id=user.id,
+        created_at=created_at or datetime.now(),
+    )
+    db_session.add(cafe)
+    db_session.commit()
+
+    return cafe
 
 
 def make_photo(filename="photo.jpg", fmt="JPEG"):
