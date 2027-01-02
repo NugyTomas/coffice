@@ -1,8 +1,8 @@
 from flask import Blueprint, abort, render_template
 from flask_login import current_user, login_required
 
-from app.services.cafes import get_cafes_by_status
 from app.enums import CafeStatus
+from app.services.cafes import get_cafes_by_status
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 
